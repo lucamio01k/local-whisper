@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { reviewRequest } from '../api'
 import LabCharts, { AudioWindow } from './LabCharts'
+import mediaFormats from '../../../shared/media-formats.json'
 
 const percentage = value => value == null ? '—' : `${(value * 100).toFixed(2)}%`
 const decimal = value => value == null ? '—' : value.toFixed(3)
@@ -108,7 +109,7 @@ export default function LabPage() {
     <div className="grid md:grid-cols-2 gap-6">
       <form onSubmit={upload} className="space-y-3 bg-white/5 p-5 rounded-xl">
         <h2 className="font-semibold">Test set riutilizzabile</h2>
-        <label className="block text-sm">Audio<input className={inputClass} name="audio" type="file" accept="audio/*,video/*" required /></label>
+        <label className="block text-sm">Audio<input className={inputClass} name="audio" type="file" accept={[...mediaFormats.audio, ...mediaFormats.video].join(',')} required /></label>
         <label className="block text-sm">Gold trascrizione (JSON / TXT)<input className={inputClass} name="gold" type="file" accept=".json,.txt" /></label>
         <label className="block text-sm">Gold diarizzazione (JSON / RTTM)<input className={inputClass} name="diarization" type="file" accept=".json,.rttm" /></label>
         <label className="block text-sm">Nome<input className={inputClass} name="title" maxLength={200} /></label>

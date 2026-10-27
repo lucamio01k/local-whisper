@@ -1,0 +1,5 @@
+{
+  "audio": [".mp3", ".wav", ".wave", ".m4a", ".aac", ".adts", ".flac", ".aif", ".aiff", ".aifc", ".caf", ".ogg", ".oga", ".opus", ".wma", ".amr", ".awb", ".ac3", ".eac3", ".mp2", ".m4b", ".au", ".snd", ".w64", ".wv", ".ape", ".mka", ".weba"],
+  "video": [".mp4", ".mov", ".mpeg", ".mpg", ".webm", ".mkv", ".avi", ".m4v", ".3gp", ".3g2", ".ts", ".mts", ".m2ts", ".vob", ".flv", ".wmv", ".ogv"],
+  "browser_native": [".mp3", ".wav", ".m4a", ".mp4", ".ogg", ".opus", ".webm", ".flac"]
+}

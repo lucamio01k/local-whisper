@@ -1,8 +1,9 @@
 import { useState, useRef } from 'react'
 import { Upload, Youtube, X, FileAudio, Loader, Info } from 'lucide-react'
 import { getYouTubeInfo } from '../api'
+import mediaFormats from '../../../shared/media-formats.json'
 
-const ACCEPTED = '.mp3,.wav,.m4a,.mp4,.mov,.mpeg,.mpg,.ogg,.opus,.webm'
+const ACCEPTED = [...mediaFormats.audio, ...mediaFormats.video].join(',')
 
 export default function FileUpload({ onFile, onYouTube }) {
   const [mode, setMode] = useState('file') // 'file' | 'youtube'
@@ -110,7 +111,12 @@ export default function FileUpload({ onFile, onYouTube }) {
             <Upload size={28} className="mx-auto mb-3 text-gray-500" />
             <p className="text-sm text-gray-300 font-medium">Trascina un file qui</p>
             <p className="text-xs text-gray-500 mt-1">o clicca per sfogliare</p>
-            <p className="text-xs text-gray-600 mt-2">{ACCEPTED.replaceAll(',', ' ')}</p>
+            <p className="text-xs text-gray-500 mt-2">AAC, MP3, WAV, FLAC, M4A, AIFF e altri audio/video</p>
+            <details className="text-xs text-gray-500 mt-2" onClick={e => e.stopPropagation()}>
+              <summary className="cursor-pointer">Formati supportati</summary>
+              <p className="mt-2">Audio: {mediaFormats.audio.join(', ')}</p>
+              <p className="mt-1">Video: {mediaFormats.video.join(', ')}</p>
+            </details>
             <input
               ref={inputRef}
               type="file"
