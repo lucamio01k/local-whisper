@@ -7,6 +7,7 @@ from collections import deque
 from backend.storage import atomic_json, active, commit, legacy_version, read_revision, LOCK, digest_file
 from backend.quality import cpp_time, cpp_words, diagnostics, reading_segments, subtitle_segments, PIPELINE_VERSION
 from backend.exporting import render as render_export
+from backend.media import ALLOWED_AUDIO_SUFFIXES, SUPPORTED_MEDIA_SUFFIXES, BROWSER_NATIVE_SUFFIXES
 import concurrent.futures
 import inspect
 import json
@@ -63,7 +64,6 @@ UPLOAD_DIR = BASE_DIR / "uploads"
 CONFIG_FILE = BASE_DIR / "config.json"
 MAX_UPLOAD_BYTES = 4 * 1024 * 1024 * 1024  # 4 GB
 UPLOAD_CHUNK_BYTES = 1024 * 1024
-ALLOWED_AUDIO_SUFFIXES = {".mp3", ".wav", ".m4a", ".mp4", ".mov", ".mpeg", ".mpg", ".ogg", ".opus", ".webm"}
 DIARIZATION_MODELS = {
     "community-1": "pyannote/speaker-diarization-community-1",
     "3.1": "pyannote/speaker-diarization-3.1",
@@ -410,8 +410,8 @@ def _find_audio_file(job_id: str) -> Optional[Path]:
     d = _job_dir(job_id)
     if not d.exists():
         return None
-    for ext in ("mp3", "wav", "m4a", "mp4", "mov", "mpeg", "mpg", "ogg", "opus", "webm"):
-        p = d / f"audio.{ext}"
+    for suffix in SUPPORTED_MEDIA_SUFFIXES:
+        p = d / f"audio{suffix}"
         if p.exists():
             return p
     for p in d.iterdir():
@@ -2399,7 +2399,7 @@ def serve_audio(job_id: str):
     audio = _find_audio_file(job_id)
     if not audio:
         raise HTTPException(404)
-    if audio.suffix in {".mpeg", ".mpg"}:
+    if audio.suffix.lower() not in BROWSER_NATIVE_SUFFIXES:
         normalized = _job_dir(job_id) / "normalized.wav"
         if normalized.is_file():
             audio = normalized

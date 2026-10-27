@@ -161,7 +161,10 @@ Percentuale della fase corrente usa contatori reali pyannote per segmentazione a
 
 ## Formati supportati
 
-**Input:** mp3, wav, m4a, mp4, mov, mpeg, mpg, ogg, opus, webm<br>
+**Audio:** MP3, WAV/WAVE, M4A/M4B (AAC o ALAC), AAC/ADTS, FLAC, AIFF/AIF/AIFC, CAF, OGG/OGA, OPUS, WMA, AMR/AWB, AC3/EAC3, MP2, AU/SND, W64, WavPack (WV), APE, MKA e WEBA.
+**Video con traccia audio:** MP4, MOV, MPEG/MPG, WEBM, MKV, AVI, M4V, 3GP/3G2, TS/MTS/M2TS, VOB, FLV, WMV e OGV.
+Lista condivisa in `shared/media-formats.json`, usata da upload web, archivio, CLI e Lab. Decodifica dipende dai codec disponibili in FFmpeg; file protetti/DRM, danneggiati o senza traccia audio non sono supportati. Per formati non direttamente riproducibili dal browser, player usa WAV normalizzato quando elaborazione lo ha prodotto.
+
 **Export web:** TXT, SRT, VTT, Markdown, CSV. CLI aggiunge JSON.
 
 ---
