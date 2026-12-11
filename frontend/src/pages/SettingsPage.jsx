@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Save, Eye, EyeOff, ExternalLink, CheckCircle } from 'lucide-react'
 import { fetchConfig, saveConfig } from '../api'
+import ModelStorage from '../components/ModelStorage'
 
 const WHISPER_MODELS = [
   { id: 'tiny', label: 'Tiny' },
@@ -11,6 +12,8 @@ const WHISPER_MODELS = [
   { id: 'large-v3', label: 'Large v3' },
   { id: 'large-v3-turbo', label: 'Large v3 Turbo' },
   { id: 'qwen3-asr-1.7b', label: 'Qwen3-ASR 1.7B (MLX)' },
+  { id: 'cohere-transcribe-2', label: 'Cohere Transcribe 2 (MLX, 2B)' },
+  { id: 'cohere-transcribe-2-nano', label: 'Cohere Transcribe 2 Nano (MLX, 450M)' },
 ]
 
 const PERFORMANCE_PROFILES = [
@@ -247,15 +250,19 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="label">Modello pyannote</label>
+            <label className="label">Modello diarizzazione</label>
             <select
             className="input"
             value={cfg.diarization_model || 'community-1'}
             onChange={(e) => setCfg(c => ({ ...c, diarization_model: e.target.value }))}
           >
-            <option value="community-1">Community-1</option>
-            <option value="3.1">Speaker diarization 3.1</option>
+            <option value="community-1">pyannote Community-1</option>
+            <option value="3.1">pyannote Speaker diarization 3.1</option>
+            <option value="nemotron-3">NVIDIA Nemotron 3 (MLX, senza token, max 8 speaker)</option>
           </select>
+          {cfg.diarization_model === 'nemotron-3' && (
+            <p className="text-xs text-gray-400 mt-2">Gira su GPU del Mac con MLX; il device sopra non si applica. Al primo uso scarica circa 0,4 GB. Licenza OpenMDW 1.1.</p>
+          )}
         </div>
 
         <div>
@@ -274,6 +281,8 @@ export default function SettingsPage() {
       <button onClick={handleSave} className="btn-primary">
         {saved ? <><CheckCircle size={16} /> Salvato!</> : <><Save size={16} /> Salva impostazioni</>}
       </button>
+
+      <ModelStorage />
     </div>
   )
 }

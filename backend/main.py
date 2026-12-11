@@ -67,7 +67,11 @@ UPLOAD_CHUNK_BYTES = 1024 * 1024
 DIARIZATION_MODELS = {
     "community-1": "pyannote/speaker-diarization-community-1",
     "3.1": "pyannote/speaker-diarization-3.1",
+    "nemotron-3": "mlx-community/Nemotron-3-Diarization",
 }
+# pyannote models need the HuggingFace token; Nemotron 3 (OpenMDW 1.1) does not.
+TOKEN_DIARIZATION_MODELS = {"community-1", "3.1"}
+NEMOTRON_MODEL = "nemotron-3"
 DEFAULT_DIARIZATION_MODEL = "community-1"
 DEFAULT_DIARIZATION_MODE = "conservative"
 DEFAULT_DIARIZATION_START = "auto"
@@ -88,6 +92,10 @@ TRANSCRIPTION_BACKENDS = {
     "qwen3_asr": {
         "label": "Qwen3-ASR (MLX)",
         "description": "Locale su Mac Apple Silicon; include allineamento parole.",
+    },
+    "cohere_asr": {
+        "label": "Cohere Transcribe 2 (MLX)",
+        "description": "Locale su Mac Apple Silicon; tempi parola inclusi. 2B o Nano 450M.",
     },
 }
 DEFAULT_PERFORMANCE_PROFILE = "balanced"
@@ -202,6 +210,15 @@ QWEN_REPOS = (
     "mlx-community/Qwen3-ASR-1.7B-8bit",
     "mlx-community/Qwen3-ForcedAligner-0.6B-8bit",
 )
+# Cohere Transcribe 2 (Apache 2.0): original checkpoints, loaded by mlx-audio without conversion.
+COHERE_MODELS = {
+    "cohere-transcribe-2": "CohereLabs/cohere-transcribe-2.0",
+    "cohere-transcribe-2-nano": "CohereLabs/cohere-transcribe-2.0-nano",
+}
+COHERE_APPROX_MB = {"cohere-transcribe-2": 4300, "cohere-transcribe-2-nano": 900}
+COHERE_PATTERNS = ["model*.safetensors", "*.json", "*.jinja"]
+NEMOTRON_PATTERNS = ["*.safetensors", "*.json"]
+MLX_MIN_VERSION = (0, 6, 10)
 
 APPROX_SIZES_MB = {
     "tiny": 75, "base": 145, "small": 465, "medium": 1500,
@@ -251,11 +268,14 @@ def _model_hf_id(model_name: str) -> str:
 def _validate_model_name(model_name: str, backend: str = DEFAULT_TRANSCRIPTION_BACKEND) -> None:
     if backend not in TRANSCRIPTION_BACKENDS:
         raise HTTPException(400, f"Backend non supportato: {backend}")
-    allowed = (QWEN_MODEL,) if backend == "qwen3_asr" else WHISPER_MODELS
+    allowed = ((QWEN_MODEL,) if backend == "qwen3_asr" else
+               tuple(COHERE_MODELS) if backend == "cohere_asr" else WHISPER_MODELS)
     if model_name not in allowed:
         raise HTTPException(400, f"Modello {model_name} non compatibile con {backend}")
     if backend == "qwen3_asr" and not _qwen_supported():
         raise HTTPException(400, "Qwen3-ASR richiede Mac Apple Silicon")
+    if backend == "cohere_asr" and not _qwen_supported():
+        raise HTTPException(400, "Cohere Transcribe 2 richiede Mac Apple Silicon")
 
 
 def _resolve_performance_profile(profile: Optional[str]) -> tuple[str, dict]:
@@ -270,6 +290,8 @@ def _resolve_transcription_backend(backend: Optional[str]) -> str:
 def _backend_for_model(model_name: str, preference: str = "auto") -> str:
     if model_name == QWEN_MODEL:
         return "qwen3_asr"
+    if model_name in COHERE_MODELS:
+        return "cohere_asr"
     if preference in ("whisper_cpp", "faster_whisper"):
         return preference
     return "whisper_cpp" if platform.system() == "Darwin" and platform.machine() == "arm64" else "faster_whisper"
@@ -375,6 +397,56 @@ def _qwen_snapshot(repo_id: str) -> Optional[Path]:
     return None
 
 
+def _mlx_snapshot(repo_id: str, required=("config.json",)) -> Optional[Path]:
+    cache = MODELS_DIR / ("models--" + repo_id.replace("/", "--"))
+    for snapshot in sorted((cache / "snapshots").glob("*")):
+        if all((snapshot / name).is_file() for name in required) and any(
+            file.is_file() and file.stat().st_size > 0 for file in snapshot.glob("*.safetensors")
+        ):
+            return snapshot
+    return None
+
+
+def _cohere_snapshot(model_name: str) -> Optional[Path]:
+    return _mlx_snapshot(COHERE_MODELS[model_name], ("config.json", "tokenizer.json"))
+
+
+def _snapshot_size_mb(snapshot: Optional[Path]) -> Optional[int]:
+    if snapshot is None:
+        return None
+    return round(sum(f.stat().st_size for f in snapshot.glob("*.safetensors")) / 1048576)
+
+
+def _mlx_runtime_problem() -> Optional[str]:
+    """Reason why .venv-qwen cannot run Cohere/Nemotron, or None."""
+    site = sorted((BASE_DIR / ".venv-qwen" / "lib").glob("python3*/site-packages/mlx_audio-*.dist-info"))
+    if not site:
+        return "Runtime MLX assente: esegui setup.sh"
+    try:
+        version = tuple(int(part) for part in site[-1].name.split("-")[1].removesuffix(".dist-info").split(".")[:3])
+    except ValueError:
+        return None
+    if version < MLX_MIN_VERSION:
+        return ("mlx-audio " + ".".join(map(str, version)) + " troppo vecchio: serve 0.6.10, esegui setup.sh")
+    return None
+
+
+def _ensure_nemotron_model() -> Path:
+    snapshot = _mlx_snapshot(DIARIZATION_MODELS[NEMOTRON_MODEL])
+    if snapshot is None:
+        from huggingface_hub import snapshot_download
+        snapshot_download(repo_id=DIARIZATION_MODELS[NEMOTRON_MODEL], cache_dir=str(MODELS_DIR),
+                          allow_patterns=NEMOTRON_PATTERNS, max_workers=2)
+        snapshot = _mlx_snapshot(DIARIZATION_MODELS[NEMOTRON_MODEL])
+    if snapshot is None:
+        raise RuntimeError("Download Nemotron 3 incompleto")
+    return snapshot
+
+
+def _diarization_needs_token(model: Optional[str]) -> bool:
+    return (model or DEFAULT_DIARIZATION_MODEL) in TOKEN_DIARIZATION_MODELS
+
+
 def _qwen_downloaded() -> bool:
     return all(_qwen_snapshot(repo) is not None for repo in QWEN_REPOS)
 
@@ -402,7 +474,13 @@ def detect_device() -> tuple[str, str]:
 
 # ── Persistence helpers ───────────────────────────────────────────────────────
 
+_JOB_ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,128}")
+
+
 def _job_dir(job_id: str) -> Path:
+    # job_id arriva dagli URL: mai uscire da UPLOAD_DIR ("..", "/", nomi nascosti).
+    if not isinstance(job_id, str) or not _JOB_ID_PATTERN.fullmatch(job_id):
+        raise HTTPException(404, "Job non trovato")
     return UPLOAD_DIR / job_id
 
 
@@ -592,7 +670,11 @@ def _load_job_locked(job_id: str) -> bool:
         "segments": segments,
         "language": meta.get("language"),
         "duration": meta.get("duration"),
-        "error": "Elaborazione interrotta dal riavvio; riprendi Qwen dai blocchi salvati o avvia un nuovo job." if interrupted else meta.get("error"),
+        "error": (
+            "Elaborazione interrotta dal riavvio; riprendi Qwen dai blocchi salvati o avvia un nuovo job."
+            if meta.get("transcription_backend") == "qwen3_asr"
+            else "Elaborazione interrotta dal riavvio: avvia un nuovo job."
+        ) if interrupted else meta.get("error"),
         "failure_stage": meta.get("failure_stage"),
         "retry_of": meta.get("retry_of"),
         "fallback_available": meta.get("fallback_available", False),
@@ -765,8 +847,18 @@ def _run_diarization_worker(
     progress_path.unlink(missing_ok=True)
     job.pop('diarization_progress', None)
 
+    nemotron = diarization_model == NEMOTRON_MODEL
+    nemotron_path = None
+    if nemotron:
+        problem = _mlx_runtime_problem()
+        if problem:
+            raise RuntimeError(problem)
+        if _mlx_snapshot(DIARIZATION_MODELS[NEMOTRON_MODEL]) is None:
+            job["message"] = "Download Nemotron 3 (solo la prima volta)…"
+        nemotron_path = str(_ensure_nemotron_model())
     segments_path.write_text(json.dumps(raw_segments, ensure_ascii=False))
     request_path.write_text(json.dumps({
+        "nemotron_model_path": nemotron_path,
         "audio_path": diarization_audio,
         "segments_path": str(segments_path),
         "expected_speakers": expected_speakers,
@@ -782,7 +874,7 @@ def _run_diarization_worker(
 
     env = {**os.environ, "HF_TOKEN": hf_token, "TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD": "1"}
     cmd = [
-        sys.executable,
+        str(BASE_DIR / ".venv-qwen" / "bin" / "python") if nemotron else sys.executable,
         "-m",
         "backend.diarize_worker",
         "--input",
@@ -1285,6 +1377,102 @@ def _run_qwen_worker(job_id, audio_path, language, profile, progress):
             job['eta_seconds'] = None
 
 
+def _run_cohere_worker(job_id, audio_path, model_name, language, progress):
+    from backend.qwen_worker import process_memory_bytes
+    from backend.cohere_worker import MEMORY_LIMIT_BYTES, STEP_TIMEOUT_SECONDS
+    job = jobs[job_id]
+    problem = _mlx_runtime_problem()
+    if problem:
+        raise RuntimeError(problem)
+    snapshot = _cohere_snapshot(model_name)
+    if snapshot is None:
+        raise RuntimeError(f"Modello {model_name} non scaricato")
+    audio = _prepare_diarization_audio(job_id, audio_path)
+    duration = _audio_duration(audio_path)
+    job['transcription_options'].update(device='mlx', word_timestamps=True, glossary_used=False,
+                                        transcript_mode='verbatim')
+    folder = _job_dir(job_id)
+    request, output = folder / 'cohere_request.json', folder / 'cohere_result.json'
+    progress_path = Path(str(output) + '.progress')
+    output.unlink(missing_ok=True)
+    progress_path.unlink(missing_ok=True)
+    atomic_json(request, dict(audio=audio, language=language or None, duration=duration,
+                              model_path=str(snapshot), transcript_mode='verbatim'))
+    progress('transcribing', 5, 'Caricamento Cohere Transcribe 2…')
+    with (folder / 'cohere_worker.log').open('w') as log:
+        mlx_python = BASE_DIR / '.venv-qwen' / 'bin' / 'python'
+        proc = subprocess.Popen([str(mlx_python), '-u', '-m', 'backend.cohere_worker', str(request), str(output)],
+                                cwd=str(BASE_DIR), stdout=log, stderr=log,
+                                start_new_session=(os.name == 'posix'))
+        job_processes[job_id] = proc
+        paused = False
+        last_step = last_poll = time.monotonic()
+        last_update = None
+        last_memory_check = 0
+        peak_footprint = 0
+        job['worker_memory_limit_bytes'] = MEMORY_LIMIT_BYTES
+        try:
+            while proc.poll() is None:
+                _check_canceled(job)
+                now = time.monotonic()
+                if paused:
+                    last_step += now - last_poll
+                last_poll = now
+                if job.get('pause_requested'):
+                    if not paused and os.name == 'posix':
+                        _signal_process(proc, signal.SIGSTOP)
+                        paused = True
+                    job.update(status='paused', stage='paused', previous_stage='transcribing')
+                else:
+                    if paused and os.name == 'posix':
+                        _signal_process(proc, signal.SIGCONT)
+                        paused = False
+                    if progress_path.exists():
+                        try:
+                            update = json.loads(progress_path.read_text())
+                        except ValueError:
+                            update = last_update
+                        if update and update != last_update:
+                            last_update = update
+                            last_step = now
+                            end = update.get('end', 0)
+                            pct = 5 if update.get('phase') == 'loading' else min(80, 20 + int(end / max(duration, 1) * 60))
+                            progress('transcribing', pct, update.get('message') or f'Trascritto {end:.1f}s / {duration:.1f}s')
+                            job['eta_seconds'] = update.get('eta_seconds')
+                    if now - last_step > STEP_TIMEOUT_SECONDS:
+                        raise RuntimeError('Cohere: nessun blocco completato entro 5 minuti. Worker arrestato.')
+                if now - last_memory_check >= 1:
+                    last_memory_check = now
+                    footprint = process_memory_bytes(proc.pid)
+                    if footprint is not None:
+                        job['worker_memory_bytes'] = footprint
+                        peak_footprint = max(peak_footprint, footprint)
+                        job['metrics']['cohere_peak_process_bytes'] = peak_footprint
+                        if footprint > MEMORY_LIMIT_BYTES:
+                            raise RuntimeError('Cohere: superato limite memoria processo di 6 GiB. '
+                                               'Worker arrestato per proteggere memoria del Mac.')
+                time.sleep(.2)
+            _check_canceled(job)
+            if not output.exists():
+                raise RuntimeError('Worker Cohere terminato senza risultato: ' + _tail_text(folder / 'cohere_worker.log', 1500))
+            result = json.loads(output.read_text())
+            if proc.returncode or not result.get('ok'):
+                raise RuntimeError(result.get('error') or 'Worker Cohere fallito')
+            job['metrics'].update(result['metrics'])
+            return result['segments'], {'language': result.get('language') or language, 'duration': duration}
+        finally:
+            if proc.poll() is None:
+                if paused and os.name == 'posix': _signal_process(proc, signal.SIGCONT)
+                _terminate_process(proc)
+                try: proc.wait(timeout=8)
+                except subprocess.TimeoutExpired:
+                    _terminate_process(proc, force=True)
+                    proc.wait(timeout=3)
+            job_processes.pop(job_id, None)
+            job['worker_memory_bytes'] = None
+            job['eta_seconds'] = None
+
+
 # ── Background task: transcribe ───────────────────────────────────────────────
 
 @heavy_job
@@ -1330,7 +1518,7 @@ def _run_transcription(
             "backend": backend,
             "word_timestamps": profile["word_timestamps"],
         }
-        if backend != 'qwen3_asr':
+        if backend not in ('qwen3_asr', 'cohere_asr'):
             job['transcription_options'].update(beam_size=profile['beam_size'], best_of=profile['best_of'])
         metrics = job.setdefault("metrics", {})
         transcribe_started = time.monotonic()
@@ -1348,6 +1536,8 @@ def _run_transcription(
             })
         elif backend == 'qwen3_asr':
             raw_segments, info = _run_qwen_worker(job_id, audio_path, language, profile, progress)
+        elif backend == 'cohere_asr':
+            raw_segments, info = _run_cohere_worker(job_id, audio_path, model_name, language, progress)
         else:
             raw_segments, info = _run_faster_whisper_worker(job_id, audio_path, model_name, language, profile, progress)
         progress("transcribing", 82, "Trascrizione completata.")
@@ -1366,7 +1556,7 @@ def _run_transcription(
 
         final_segments = raw_segments
 
-        if diarize and hf_token and diarization_start == "auto":
+        if diarize and (hf_token or not _diarization_needs_token(diarization_model)) and diarization_start == "auto":
             job["pausable"] = True
             job["cancelable"] = True
             progress("diarizing", 83, "Preparazione diarizzazione…")
@@ -1607,6 +1797,12 @@ def list_models(backend: str = "faster_whisper"):
     if backend == "qwen3_asr":
         return [{"name": QWEN_MODEL, "downloaded": _qwen_downloaded(),
                  "supported": _qwen_supported(), "size_mb": _qwen_size_mb()}]
+    if backend == "cohere_asr":
+        problem = _mlx_runtime_problem() if _qwen_supported() else None
+        return [{"name": name, "downloaded": _cohere_snapshot(name) is not None,
+                 "supported": _qwen_supported(), "runtime_problem": problem,
+                 "size_mb": _snapshot_size_mb(_cohere_snapshot(name)) or COHERE_APPROX_MB[name]}
+                for name in COHERE_MODELS]
     return [
         {"name": n,
          "downloaded": bool(_whisper_cpp_model_path(n)) if backend == "whisper_cpp" else is_model_downloaded(n),
@@ -1615,13 +1811,34 @@ def list_models(backend: str = "faster_whisper"):
     ]
 
 
+@app.get("/api/storage")
+def list_storage():
+    from huggingface_hub.constants import HF_HUB_CACHE
+    from backend import model_storage as storage
+    entries = storage.list_entries(MODELS_DIR, Path(HF_HUB_CACHE))
+    return {"entries": entries, "total_bytes": sum(e["size_bytes"] for e in entries)}
+
+
+@app.delete("/api/storage/{entry_id:path}")
+def delete_storage(entry_id: str):
+    from huggingface_hub.constants import HF_HUB_CACHE
+    from backend import model_storage as storage
+    if any(_is_job_active(job) for job in jobs.values()):
+        raise HTTPException(409, "Trascrizione in corso: riprova quando è finita")
+    try:
+        entry = storage.delete_entry(entry_id, MODELS_DIR, Path(HF_HUB_CACHE))
+    except KeyError:
+        raise HTTPException(404, "Modello non trovato")
+    return {"deleted": entry["id"], "freed_bytes": entry["size_bytes"]}
+
+
 @app.get("/api/model-catalog")
 def model_catalog():
     preference = load_config().get("whisper_backend_preference", "auto")
     whisper_backend = _backend_for_model("large-v3-turbo", preference)
     return [{**item, "backend": whisper_backend} for item in list_models(whisper_backend)] + [
         {**item, "backend": "qwen3_asr"} for item in list_models("qwen3_asr")
-    ]
+    ] + [{**item, "backend": "cohere_asr"} for item in list_models("cohere_asr")]
 
 
 @app.get("/api/models/{model_name}/download")
@@ -1655,6 +1872,36 @@ async def download_model_sse(model_name: str, backend: str = "faster_whisper"):
             future = loop.run_in_executor(None, download_qwen)
             while not future.done():
                 yield send({"status": "downloading", "progress": state["progress"]})
+                await asyncio.sleep(1)
+            await future
+            if state["error"]:
+                yield send({"status": "error", "error": state["error"]})
+            else:
+                yield send({"status": "done", "progress": 100})
+            return
+
+        if backend == "cohere_asr":
+            loop = asyncio.get_running_loop()
+            state = {"error": None}
+            repo = COHERE_MODELS[model_name]
+            cache = MODELS_DIR / ("models--" + repo.replace("/", "--"))
+            expected = COHERE_APPROX_MB[model_name] * 1048576
+
+            def download_cohere():
+                from huggingface_hub import snapshot_download
+                try:
+                    if _cohere_snapshot(model_name) is None:
+                        snapshot_download(repo_id=repo, cache_dir=str(MODELS_DIR), allow_patterns=COHERE_PATTERNS,
+                                          token=load_config().get("hf_token") or None, max_workers=2)
+                    if _cohere_snapshot(model_name) is None:
+                        raise RuntimeError(f"Download incompleto: {repo}")
+                except Exception as exc:
+                    state["error"] = str(exc)
+
+            future = loop.run_in_executor(None, download_cohere)
+            while not future.done():
+                done = sum(f.stat().st_size for f in cache.rglob("*") if f.is_file()) if cache.exists() else 0
+                yield send({"status": "downloading", "progress": min(95, int(done / expected * 100))})
                 await asyncio.sleep(1)
             await future
             if state["error"]:
@@ -1804,8 +2051,16 @@ async def create_transcription_job(
     _validate_model_name(model_name, transcription_backend)
     if transcription_backend == "qwen3_asr" and not _qwen_downloaded():
         raise HTTPException(400, "Scarica Qwen3-ASR e allineatore prima della trascrizione")
+    if transcription_backend == "cohere_asr":
+        problem = _mlx_runtime_problem()
+        if problem:
+            raise HTTPException(400, problem)
+        if _cohere_snapshot(model_name) is None:
+            raise HTTPException(400, f"Scarica {model_name} prima della trascrizione")
     diarize = bool(diarize and diarization_start != "off")
-    if diarize and not hf_token:
+    if diarize and diarization_model == NEMOTRON_MODEL and _mlx_runtime_problem():
+        raise HTTPException(400, "Nemotron 3: " + _mlx_runtime_problem())
+    if diarize and not hf_token and _diarization_needs_token(diarization_model):
         raise HTTPException(400, "Token HuggingFace necessario per la diarizzazione: configurarlo nelle Impostazioni")
     if not diarize:
         diarization_precision = "segments"
@@ -1865,16 +2120,18 @@ async def create_transcription_job(
             raise HTTPException(400, "Formato file non supportato")
         dest = job_dir / f"audio{suffix}"
         written = 0
-        async with aiofiles.open(dest, "wb") as f:
-            while chunk := await file.read(UPLOAD_CHUNK_BYTES):
-                written += len(chunk)
-                if written > MAX_UPLOAD_BYTES:
-                    await f.close()
-                    dest.unlink(missing_ok=True)
-                    jobs.pop(job_id, None)
-                    shutil.rmtree(job_dir, ignore_errors=True)
-                    raise HTTPException(413, "File troppo grande")
-                await f.write(chunk)
+        try:
+            async with aiofiles.open(dest, "wb") as f:
+                while chunk := await file.read(UPLOAD_CHUNK_BYTES):
+                    written += len(chunk)
+                    if written > MAX_UPLOAD_BYTES:
+                        raise HTTPException(413, "File troppo grande")
+                    await f.write(chunk)
+        except BaseException:
+            # Upload interrotto o troppo grande: niente job fantasma "in coda" né file parziali.
+            jobs.pop(job_id, None)
+            shutil.rmtree(job_dir, ignore_errors=True)
+            raise
         audio_path = str(dest)
         jobs[job_id]["audio_url"] = f"/api/audio/{job_id}"
         jobs[job_id]["filename"] = original_name
@@ -1933,10 +2190,16 @@ async def create_transcription_job(
                 (job_dir / "youtube_error.log").write_text(
                     traceback.format_exc(), encoding="utf-8"
                 )
+                if jobs[job_id].get("status") in ("error", "canceled"):
+                    return  # gia gestito e salvato da _run_transcription
                 jobs[job_id]["status"] = "error"
                 jobs[job_id]["stage"] = "error"
                 jobs[job_id]["error"] = str(exc)
                 jobs[job_id]["message"] = str(exc)
+                try:
+                    save_job_to_disk(job_id)
+                except Exception as save_exc:
+                    print(f"[warn] Errore salvataggio job {job_id}: {save_exc}")
 
         save_job_to_disk(job_id)
         background_tasks.add_task(download_yt_then_transcribe)
@@ -2057,7 +2320,7 @@ def _resume_qwen_job_locked(job_id: str, background_tasks: BackgroundTasks):
         raise HTTPException(409, 'Modelli Qwen non disponibili')
     cfg = load_config()
     diarize = bool(job.get('request_diarize') and job.get('diarization_start') != 'off')
-    if diarize and not cfg.get('hf_token'):
+    if diarize and not cfg.get('hf_token') and _diarization_needs_token(job.get('diarization_model')):
         raise HTTPException(400, 'Token HuggingFace necessario per diarizzazione')
     audio = _find_audio_file(job_id)
     job.update(status='queued', stage='queued', progress=0, error=None,
@@ -2200,8 +2463,10 @@ def rediarize_job(
         raise HTTPException(400, "Modello diarizzazione non valido")
     if diarization_mode not in ("balanced", "conservative"):
         raise HTTPException(400, "Modalità diarizzazione non valida")
-    if not hf_token:
+    if not hf_token and _diarization_needs_token(diarization_model):
         raise HTTPException(400, "Token HuggingFace non configurato")
+    if diarization_model == NEMOTRON_MODEL and _mlx_runtime_problem():
+        raise HTTPException(400, "Nemotron 3: " + _mlx_runtime_problem())
 
     audio_path = _find_audio_file(job_id)
     if not audio_path:
@@ -2321,16 +2586,18 @@ def delete_audio(job_id: str):
         raise HTTPException(404)
     if _is_job_active(jobs[job_id]):
         raise HTTPException(409, "Job in elaborazione: annulla o attendi la fine prima di eliminare l'audio")
-    audio = _find_audio_file(job_id)
-    if audio and audio.exists():
+    while (audio := _find_audio_file(job_id)) is not None:
         audio.unlink()
+    # La copia normalizzata a 16 kHz e una copia completa dell'audio: va eliminata anche lei.
+    for derived in ("normalized.wav", "normalized.json", "qwen_chunk.wav"):
+        (_job_dir(job_id) / derived).unlink(missing_ok=True)
     jobs[job_id]["audio_url"] = None
     # Update meta on disk
     meta_file = _job_dir(job_id) / "meta.json"
     if meta_file.exists():
         meta = json.loads(meta_file.read_text())
         meta["has_audio"] = False
-        meta_file.write_text(json.dumps(meta, indent=2, ensure_ascii=False))
+        atomic_json(meta_file, meta)
     return {"ok": True}
 
 
@@ -2456,3 +2723,18 @@ def _check_edit_version(job_id, version, required=True):
 
 from backend.review import register_review_routes
 register_review_routes(app, sys.modules[__name__])
+
+
+# ── Interfaccia compilata (app Mac e avvio senza Vite) ────────────────────────
+# Registrata per ultima: le route /api hanno sempre la precedenza.
+FRONTEND_DIST = BASE_DIR / "frontend" / "dist"
+
+
+@app.get("/{full_path:path}", include_in_schema=False)
+def serve_frontend(full_path: str):
+    if full_path == "api" or full_path.startswith("api/") or not (FRONTEND_DIST / "index.html").is_file():
+        raise HTTPException(404, "Not found")
+    candidate = (FRONTEND_DIST / full_path).resolve()
+    if full_path and candidate.is_file() and candidate.is_relative_to(FRONTEND_DIST.resolve()):
+        return FileResponse(candidate)
+    return FileResponse(FRONTEND_DIST / "index.html", headers={"Cache-Control": "no-cache"})

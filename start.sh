@@ -63,7 +63,7 @@ if lsof -nP -iTCP:5173 -sTCP:LISTEN >/dev/null 2>&1; then
     esac
   done
   if ! curl --silent --fail --max-time 1 --output /dev/null http://127.0.0.1:8000/api/health; then
-    error "Frontend attivo ma backend non disponibile. Esegui $ROOT/restart.sh"
+    error "Frontend attivo ma backend non disponibile. Chiudi la vecchia finestra di start.sh e riprova."
     exit 1
   fi
   info "Local Whisper e gia in esecuzione: apro il browser."

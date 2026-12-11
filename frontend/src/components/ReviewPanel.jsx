@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getJob, reviewRequest } from '../api'
 
 const labels = { speaker_ambiguity: 'Attribuzione incerta', repetition: 'Ripetizione', invalid_timing: 'Tempi non validi', alignment_missing: 'Allineamento mancante', unknown_speaker: 'Speaker incerto', overlap: 'Voci sovrapposte', invalid_word_timing: 'Tempi parola da verificare', low_probability: 'Bassa probabilità' }
+const PROPOSAL_MODELS = ['tiny', 'base', 'small', 'medium', 'large-v2', 'large-v3', 'large-v3-turbo']
 const stamp = (n) => Number(n || 0).toFixed(3)
 
 export default function ReviewPanel({ jobId, onSeek, onListen, onJobUpdate }) {
@@ -33,7 +34,7 @@ export default function ReviewPanel({ jobId, onSeek, onListen, onJobUpdate }) {
     let alive = true
     getJob(jobId).then(data => {
       if (!alive) return
-      setJob(data); setModel(data.model || 'large-v3-turbo'); setGlossary(data.glossary || '')
+      setJob(data); setModel(PROPOSAL_MODELS.includes(data.model) ? data.model : 'large-v3-turbo'); setGlossary(data.glossary || '')
       setEnd(String(Math.min(30, data.duration || 30)))
     }).catch(e => alive && setError(e.message))
     return () => { alive = false }
@@ -115,7 +116,7 @@ export default function ReviewPanel({ jobId, onSeek, onListen, onJobUpdate }) {
       </div>
       <label className="block text-sm">Modello proposta
         <select className="input w-full" value={model} onChange={e => setModel(e.target.value)}>
-          {['tiny', 'base', 'small', 'medium', 'large-v2', 'large-v3', 'large-v3-turbo'].map(m => <option key={m}>{m}</option>)}
+          {PROPOSAL_MODELS.map(m => <option key={m}>{m}</option>)}
         </select>
       </label>
       <textarea aria-label="Glossario proposta" className="input w-full" placeholder="Terminologia per questa proposta" maxLength={4000} value={glossary} onChange={e => setGlossary(e.target.value)} />

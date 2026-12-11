@@ -107,7 +107,7 @@ def register_review_routes(app, ctx):
                     start, end = float(body.get('start', seg['start'])), float(body.get('end', seg['end']))
                 except (TypeError, ValueError):
                     raise HTTPException(400, 'Tempi non validi')
-                if not math.isfinite(start) or not math.isfinite(end) or start < 0 or end <= start or end > job['duration']:
+                if not math.isfinite(start) or not math.isfinite(end) or start < 0 or end <= start or (job.get('duration') is not None and end > job['duration']):
                     raise HTTPException(400, 'Tempi fuori dalla durata audio')
                 if start != seg['start'] or end != seg['end']:
                     seg.update(start=start, end=end, words=[], alignment_issue=True)
@@ -149,7 +149,7 @@ def register_review_routes(app, ctx):
             subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', str(clip_start), '-i', str(audio), '-t', str(clip_end - clip_start), '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', str(normalized)], check=True, capture_output=True)
             cfg = ctx.load_config()
             ctx._run_transcription(work_id, str(normalized), body.get('model_name') or source.get('model') or 'large-v3-turbo',
-                                   source.get('language'), full and bool(cfg.get('hf_token')), cfg.get('hf_token', ''),
+                                   source.get('language'), full and bool(cfg.get('hf_token') or source.get('diarization_model') == 'nemotron-3'), cfg.get('hf_token', ''),
                                    source.get('expected_speakers'), source.get('diarization_model') or 'community-1', 'balanced',
                                    'auto' if full else 'off', source.get('diarization_device') or 'auto', 'quality',
                                    source.get('transcription_backend') or 'whisper_cpp')
@@ -205,7 +205,7 @@ def register_review_routes(app, ctx):
             else:
                 try: start, end = float(body['start']), float(body['end'])
                 except (KeyError, TypeError, ValueError): raise HTTPException(400, 'Intervallo non valido')
-                if not math.isfinite(start) or not math.isfinite(end) or start < 0 or not 0 < end - start <= 60 or end > source['duration']:
+                if not math.isfinite(start) or not math.isfinite(end) or start < 0 or not 0 < end - start <= 60 or (source.get('duration') is not None and end > source['duration']):
                     raise HTTPException(400, 'Intervallo massimo 60 secondi entro durata audio')
                 selected = [s for s in units(source['segments']) if s['end'] > start and s['start'] < end]
                 if not selected: raise HTTPException(400, 'Nessun segmento selezionato')

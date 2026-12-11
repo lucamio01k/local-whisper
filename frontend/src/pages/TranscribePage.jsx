@@ -54,6 +54,7 @@ const BACKEND_LABELS = {
   faster_whisper: 'faster-whisper',
   whisper_cpp: 'whisper.cpp',
   qwen3_asr: 'Qwen3-ASR (MLX)',
+  cohere_asr: 'Cohere Transcribe 2 (MLX)',
 }
 
 const PROFILE_LABELS = {
@@ -165,7 +166,8 @@ export default function TranscribePage() {
       if (cfg.default_model === 'qwen3-asr-1.7b') setQwenWordTimes(cfg.performance_profile === 'quality')
       else setPerformanceProfile(cfg.performance_profile || 'balanced')
       setDiarize((cfg.diarization_enabled ?? true) && cfg.diarization_start !== 'off')
-      setTokenConfigured(Boolean(cfg.hf_token_set))
+      // Nemotron 3 (MLX) non richiede il token HuggingFace.
+      setTokenConfigured(Boolean(cfg.hf_token_set) || cfg.diarization_model === 'nemotron-3')
       setDiarizationMode(cfg.diarization_mode || 'conservative')
       setDiarizationStart(cfg.diarization_start === 'after' ? 'after' : 'auto')
       setDiarizationDevice(cfg.diarization_device || 'auto')
@@ -574,6 +576,12 @@ export default function TranscribePage() {
                 <p className="text-xs text-gray-400 mt-1">Su audio lunghi, Spenti riduce i tempi. Qwen si arresta se supera 4 GiB di memoria per proteggere il Mac.</p>
                 {needsWordTimes && <p className="text-xs text-amber-300 mt-1">Attivi per questo job: assegnazione speaker Per parola selezionata.</p>}
               </div>
+            ) : model.startsWith('cohere-') ? (
+              <div>
+                <p className="label">Cohere Transcribe 2</p>
+                <p className="text-xs text-gray-400 mt-1">Tempi parola sempre attivi, trascrizione letterale. Gira su GPU del Mac (MLX); si arresta oltre 6 GiB di memoria.</p>
+                <p className="text-xs text-gray-400 mt-1">Lingue: italiano, inglese, francese, tedesco, spagnolo, portoghese, olandese, polacco, greco, arabo, cinese, giapponese, coreano, vietnamita.</p>
+              </div>
             ) : (
               <div>
                 <label htmlFor="transcription-profile" className="label">Profilo prestazioni Whisper</label>
@@ -588,6 +596,7 @@ export default function TranscribePage() {
               <textarea id="transcription-glossary" className="input w-full" maxLength={4000} placeholder="EMV, PSP, acquirer, issuer…" value={glossary} onChange={e => setGlossary(e.target.value)} />
               <p className="text-xs text-gray-500 mt-1">Suggerisce termini al modello, senza sostituzioni automatiche.</p>
               {model === 'qwen3-asr-1.7b' && <p className="text-xs text-amber-400 mt-1">Qwen non usa glossario come suggerimento; testo resta invariato.</p>}
+              {model.startsWith('cohere-') && <p className="text-xs text-amber-400 mt-1">Cohere non usa glossario come suggerimento; testo resta invariato.</p>}
             </div>
           </div>
         </div>
@@ -785,7 +794,7 @@ export default function TranscribePage() {
             {/* Metadata */}
             <div className="flex items-center gap-4 text-xs text-gray-500 px-1">
               {job.language && <span>Lingua rilevata: <strong className="text-gray-300">{job.language}</strong></span>}
-              {job.duration && <span>Durata: <strong className="text-gray-300">{Math.floor(job.duration / 60)}:{String(Math.floor(job.duration % 60)).padStart(2,'0')}</strong></span>}
+              {job.duration > 0 && <span>Durata: <strong className="text-gray-300">{Math.floor(job.duration / 60)}:{String(Math.floor(job.duration % 60)).padStart(2,'0')}</strong></span>}
               <span>{job.segments?.length} segmenti</span>
         </div>
 

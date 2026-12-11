@@ -120,15 +120,15 @@ export default function ModelSelector({ selected, onChange, onSelectedStatusChan
                   >
                     <td className="px-3 py-2 font-mono font-medium text-gray-200">{m.name}</td>
                     <td className="px-3 py-2 text-right text-gray-400">{modelSize(m)}</td>
-                    <td className="px-3 py-2 text-center">{m.name === 'qwen3-asr-1.7b' ? 'Da misurare' : <Stars n={info?.speed ?? 0} />}</td>
-                    <td className="px-3 py-2 text-center">{m.name === 'qwen3-asr-1.7b' ? 'Alta potenziale*' : <Stars n={info?.quality ?? 0} />}</td>
+                    <td className="px-3 py-2 text-center">{info ? <Stars n={info.speed} /> : 'Da misurare'}</td>
+                    <td className="px-3 py-2 text-center">{info ? <Stars n={info.quality} /> : 'Alta potenziale*'}</td>
                   </tr>
                 )
               })}
             </tbody>
           </table>
           <p className="px-3 py-2 text-gray-600 bg-gray-900/60 border-t border-white/5">
-            💡 Turbo è riferimento rapido; v3 è più lento. Qwen: accuratezza potenzialmente alta, da verificare sui propri audio; velocità da misurare su questo Mac.
+            💡 Turbo è riferimento rapido; v3 è più lento. Qwen e Cohere Transcribe 2: accuratezza potenzialmente alta, da verificare sui propri audio; velocità da misurare su questo Mac. Nano è la variante leggera di Cohere.
           </p>
         </div>
       )}
@@ -191,6 +191,7 @@ export default function ModelSelector({ selected, onChange, onSelectedStatusChan
                 </button>
               )}
               {m.supported === false && <p className="text-xs text-amber-400 mt-1">Richiede Mac Apple Silicon.</p>}
+              {m.runtime_problem && <p className="text-xs text-amber-400 mt-1">{m.runtime_problem}</p>}
 
               {selected === m.name && m.downloaded && (
                 <span className="absolute top-1.5 right-1.5 text-[10px] font-semibold text-brand-400 bg-brand-900/60 px-1.5 py-0.5 rounded">

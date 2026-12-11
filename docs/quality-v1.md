@@ -4,7 +4,7 @@ Stato: selezionabile e sperimentale. Default storico `segments` conservato. Ness
 
 ## Utilizzo
 
-1. `./setup.sh` per preparare dipendenze; `./start.sh` o `./restart.sh` durante sviluppo. Ambiente bloccato su Python 3.12, dipendenze rilevate nel runtime macOS verificato.
+1. `./setup.sh` per preparare dipendenze; `./start.sh` durante sviluppo (o l'app Mac creata da `scripts/build_macos_app.sh`). Ambiente bloccato su Python 3.12, dipendenze rilevate nel runtime macOS verificato.
 2. Selezionare backend whisper.cpp, precisione **Per parola**, profilo **Qualità**. Glossario suggerisce lessico al modello; non corregge tramite sostituzioni.
 3. Nella trascrizione aprire **Revisione qualità**. Segnalazioni indicano controlli utili, non errori certi. Ascoltare registrazione, correggere testo/speaker, dividere prima di una parola.
 4. Ritrascrizione selettiva: massimo 60 secondi, contesto ±5 secondi. Confini estesi alle unità allineate esistenti. Segmenti legacy troppo lunghi richiedono rielaborazione completa: non vengono tagliati distribuendo arbitrariamente il testo.

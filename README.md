@@ -10,7 +10,7 @@ Applicazione web locale per la trascrizione audio/video con riconoscimento speak
 | Layer     | Tecnologia                          |
 |-----------|-------------------------------------|
 | Backend   | Python · FastAPI · uvicorn          |
-| Trascrizione | whisper.cpp (Metal) / faster-whisper / Qwen3-ASR (MLX, Apple Silicon) |
+| Trascrizione | whisper.cpp (Metal) / faster-whisper / Qwen3-ASR e Cohere Transcribe 2 (MLX, Apple Silicon) |
 | Diarizzazione | pyannote.audio 4.0.5 / community-1              |
 | YouTube   | yt-dlp                              |
 | Frontend  | React 18 · Vite · Tailwind CSS      |
@@ -22,7 +22,7 @@ Applicazione web locale per la trascrizione audio/video con riconoscimento speak
 - **Python 3.12**
 - **Node.js 18+** (con npm)
 - **ffmpeg** installato nel PATH (normalizzazione audio/video e conversione YouTube)
-- **macOS Apple Silicon** per Qwen/MLX e percorso consigliato whisper.cpp/Metal. Backend faster-whisper disponibile su altre piattaforme; launcher `.app` e `restart.sh` richiedono macOS.
+- **macOS Apple Silicon** per Qwen/MLX e percorso consigliato whisper.cpp/Metal. Backend faster-whisper disponibile su altre piattaforme; l'app Mac richiede macOS.
 
 ```bash
 # macOS
@@ -44,7 +44,16 @@ cd local-whisper
 ```
 
 `setup.sh` prepara Python 3.12, installa dipendenze bloccate in `backend/requirements.lock.txt` e usa `npm ci`. Su Mac Apple Silicon crea anche `.venv-qwen` con MLX Audio.
-`start.sh` avvia backend e frontend senza reinstallazioni. Su macOS `restart.sh` arresta processi del progetto sulle porte 8000/5173 e riavvia tramite launcher `.app`. Prima di riavviare, attendi o annulla elaborazioni attive; pausa mantiene worker e memoria.
+`start.sh` avvia backend e frontend in modalità sviluppo (browser, Vite con ricarica automatica) senza reinstallazioni.
+
+### App Mac
+
+```bash
+./setup.sh                      # una volta, installa anche pywebview
+./scripts/build_macos_app.sh    # crea /Applications/Local Whisper.app
+```
+
+L'app apre Local Whisper in una finestra nativa (WebKit di macOS), senza browser né terminale. Avvia il backend su una porta locale libera e serve l'interfaccia già compilata; chiudendo la finestra il backend si ferma e le elaborazioni attive vengono annullate (con conferma). L'app usa questa cartella del progetto per ambiente Python, modelli e storico: se sposti la cartella o aggiorni il frontend, riesegui `scripts/build_macos_app.sh`. Log in `logs/app.log`.
 
 `setup.sh` non compila whisper.cpp: per motore Metal serve `whisper-cli` nel PATH, `WHISPER_CPP_BIN` oppure build locale in `whisper.cpp/build/bin/`. Senza binario, seleziona faster-whisper nelle impostazioni. Modelli scaricati per un motore non sono automaticamente disponibili per altri motori.
 
@@ -53,6 +62,14 @@ Su altre piattaforme, avvia in due terminali dalla root: `.venv/bin/python -m uv
 Nella schermata Trascrivi scegli solo il modello: su Apple Silicon i modelli Whisper usano automaticamente whisper.cpp/Metal, Qwen usa MLX. Il motore Whisper si può forzare nelle impostazioni avanzate. Se whisper.cpp fallisce durante l'esecuzione, l'app propone una riprova esplicita con faster-whisper; il job originale resta nello storico. faster-whisper resta come alternativa da rivalutare in futuro, senza una data di rimozione.
 
 Per provare Qwen, scegli **Qwen3-ASR (MLX)** nel selettore modelli e premi **Scarica**: app salva localmente modello 1.7B e allineatore. I modelli occupano circa 3,6 GB su disco. Per speaker multipli è consigliata assegnazione **Per parola**. Glossario non viene applicato a Qwen. La pausa mantiene modello in RAM; **Annulla** termina worker e libera memoria.
+
+### Cohere Transcribe 2 e Nemotron 3
+
+**Cohere Transcribe 2** (Apache 2.0) è un motore MLX selezionabile come i modelli Whisper: `cohere-transcribe-2` (2B, circa 4,3 GB) e `cohere-transcribe-2-nano` (450M, circa 0,9 GB). Si scaricano dal selettore modelli. Supporta 14 lingue, italiano compreso; tempi parola sempre attivi, trascrizione letterale, glossario non applicato. Il worker (`backend/cohere_worker.py`) taglia l'audio in blocchi da massimo 35 s nel punto più silenzioso e si arresta oltre 6 GiB di memoria o se un blocco non avanza per 5 minuti.
+
+**NVIDIA Nemotron 3 Diarization** (OpenMDW 1.1, uso commerciale consentito) è selezionabile in Impostazioni > Diarizzazione come alternativa a pyannote. Non richiede token HuggingFace, gira su MLX, riconosce fino a 8 speaker e scarica circa 0,4 GB al primo uso (`mlx-community/Nemotron-3-Diarization`). Con un numero di speaker indicato tiene i più attivi; il device diarizzazione non si applica.
+
+Entrambi usano `.venv-qwen` con `mlx-audio[stt]==0.6.10` (`setup.sh` lo aggiorna).
 
 Apri **http://localhost:5173** nel browser.
 
@@ -145,7 +162,7 @@ Se caricamento, trascrizione di un blocco o allineamento non avanzano entro 5 mi
 
 Job caricati vengono salvati prima di accodare elaborazione. Dopo interruzione del server, job incompleto viene mostrato come errore; checkpoint Qwen resta riprendibile. Job annullati restano nell'archivio. Altri motori richiedono nuovo avvio dopo interruzione. Elaborazioni pesanti sono serializzate per limitare uso simultaneo delle risorse.
 
-Per ridurre tempi, disattiva tempi parola Qwen e usa diarizzazione per segmento. Per priorità velocità su Apple Silicon, prova `large-v3-turbo` con whisper.cpp, profilo Bilanciato. Qwen e Whisper possono dare risultati diversi: confronta estratto prima di elaborare riunione intera. Riavvio sviluppo: `./restart.sh`.
+Per ridurre tempi, disattiva tempi parola Qwen e usa diarizzazione per segmento. Per priorità velocità su Apple Silicon, prova `large-v3-turbo` con whisper.cpp, profilo Bilanciato. Qwen e Whisper possono dare risultati diversi: confronta estratto prima di elaborare riunione intera.
 
 ### Progresso diarizzazione
 
@@ -163,7 +180,7 @@ Percentuale della fase corrente usa contatori reali pyannote per segmentazione a
 
 **Audio:** MP3, WAV/WAVE, M4A/M4B (AAC o ALAC), AAC/ADTS, FLAC, AIFF/AIF/AIFC, CAF, OGG/OGA, OPUS, WMA, AMR/AWB, AC3/EAC3, MP2, AU/SND, W64, WavPack (WV), APE, MKA e WEBA.
 **Video con traccia audio:** MP4, MOV, MPEG/MPG, WEBM, MKV, AVI, M4V, 3GP/3G2, TS/MTS/M2TS, VOB, FLV, WMV e OGV.
-Lista condivisa in `shared/media-formats.json`, usata da upload web, archivio, CLI e Lab. Decodifica dipende dai codec disponibili in FFmpeg; file protetti/DRM, danneggiati o senza traccia audio non sono supportati. Per formati non direttamente riproducibili dal browser, player usa WAV normalizzato quando elaborazione lo ha prodotto.
+Lista condivisa in `shared/media-formats.json`, usata da upload web, archivio e CLI. Decodifica dipende dai codec disponibili in FFmpeg; file protetti/DRM, danneggiati o senza traccia audio non sono supportati. Per formati non direttamente riproducibili dal browser, player usa WAV normalizzato quando elaborazione lo ha prodotto.
 
 **Export web:** TXT, SRT, VTT, Markdown, CSV. CLI aggiunge JSON.
 
@@ -180,6 +197,7 @@ local-whisper/
 │   ├── review.py        # revisioni/proposte qualità
 │   ├── storage.py       # revisioni atomiche
 │   ├── cli.py           # CLI locale
+│   ├── desktop.py       # app Mac (finestra nativa)
 │   └── requirements.lock.txt
 ├── frontend/
 │   ├── src/
@@ -197,7 +215,8 @@ local-whisper/
 ├── models_cache/        # modelli scaricati
 ├── uploads/             # file audio temporanei (per job)
 ├── config.json          # token HF + preferenze (creato automaticamente)
-└── start.sh
+├── scripts/build_macos_app.sh  # crea Local Whisper.app
+└── start.sh             # avvio sviluppo nel browser
 ```
 
 ---
@@ -238,10 +257,10 @@ Aprire una trascrizione → **Revisione qualità** per correggere testo/speaker,
 - `./scripts/benchmark_quality.sh`: campione fisso di 600 secondi, tre ripetizioni, VAD acceso/spento.
 - [Guida tecnica e limiti](docs/quality-v1.md): versioni, API, cache e riferimento umano.
 
-## Prima del push e del branch esperimenti
+## Prima del push
 
 1. Esegui `./scripts/check_quality.sh` e `git diff --check`.
 2. Rivedi `git status --short`: includi nuovi worker, moduli e test; escludi config/token, audio, checkpoint, output CLI e report Qwen locali tramite `.gitignore`.
-3. Commit e push di `main`; crea branch esperimenti dal commit verificato.
+3. Commit e push di `main`.
 
 Controllo stabilità del 6 ottobre 2026: 61 test backend, 2 test frontend, build produzione, sintassi script e `git diff --check` passati. Copertura regressioni su ripresa concorrente, recupero dopo riavvio, pulizia worker, storico annullati e nomi export Unicode. Controllo browser su sorgenti/opzioni, archivio e risultato lungo con player e revisione; viewport compatto e desktop. Cinque formati export web verificati via API. Riavvio riuscito; smoke test reale di 15 secondi da MPEG con whisper.cpp/Metal e output CLI TXT/SRT/JSON completato. Resta necessario benchmark con riferimento umano per qualità ASR/speaker: test software non garantiscono accuratezza. Installazione da macchina pulita e nuovi download YouTube/modelli non verificati in questo controllo.

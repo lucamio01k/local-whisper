@@ -33,8 +33,8 @@ Opzioni principali di transcribe:
   --output CARTELLA             Directory finale; deve non esistere.
   --format FORMATO              Ripetibile: txt, srt, vtt, md, csv, json.
   --language CODICE             Lingua, ad es. it; omesso = rilevamento automatico.
-  --model MODELLO               Modelli Whisper oppure qwen3-asr-1.7b.
-  --backend BACKEND             faster_whisper, whisper_cpp oppure qwen3_asr.
+  --model MODELLO               Modelli Whisper, qwen3-asr-1.7b, cohere-transcribe-2(-nano).
+  --backend BACKEND             faster_whisper, whisper_cpp, qwen3_asr oppure cohere_asr.
   --profile PROFILO             fast, balanced oppure quality.
   --diarize / --no-diarize      Forza o disabilita speaker diarization.
   --speakers NUMERO             Numero speaker attesi, da 1 a 20.
@@ -56,8 +56,9 @@ Per tutte le opzioni: local-whisper transcribe --help""",
     transcribe.add_argument("--output", type=Path, help="Directory output finale")
     transcribe.add_argument("--format", dest="formats", choices=sorted(FORMATS), action="append", help="Formato export; ripetibile (default: txt)")
     transcribe.add_argument("--language", help="Codice lingua, es. it; omesso = rilevamento automatico")
-    transcribe.add_argument("--model", choices=("tiny", "base", "small", "medium", "large-v2", "large-v3", "large-v3-turbo", "qwen3-asr-1.7b"))
-    transcribe.add_argument("--backend", choices=("faster_whisper", "whisper_cpp", "qwen3_asr"))
+    transcribe.add_argument("--model", choices=("tiny", "base", "small", "medium", "large-v2", "large-v3", "large-v3-turbo", "qwen3-asr-1.7b",
+                                                     "cohere-transcribe-2", "cohere-transcribe-2-nano"))
+    transcribe.add_argument("--backend", choices=("faster_whisper", "whisper_cpp", "qwen3_asr", "cohere_asr"))
     transcribe.add_argument("--profile", choices=("fast", "balanced", "quality"))
     diarization = transcribe.add_mutually_exclusive_group()
     diarization.add_argument("--diarize", dest="diarize", action="store_true", help="Forza diarizzazione")
@@ -80,18 +81,23 @@ def _request(args, config: dict) -> dict:
     elif args.diarize is False:
         diarize, diarization_start = False, "off"
     token = os.environ.get("HF_TOKEN", config.get("hf_token", ""))
-    if args.diarize is True and not token:
+    diarization_model = config.get("diarization_model", "community-1")
+    token_needed = diarization_model != "nemotron-3"
+    if args.diarize is True and token_needed and not token:
         raise RuntimeError("--diarize richiede un token HuggingFace in config.json o HF_TOKEN")
+    model = args.model or config.get("default_model", "small")
+    backend = args.backend or ("cohere_asr" if model.startswith("cohere-") else "qwen3_asr" if model == "qwen3-asr-1.7b"
+                               else config.get("transcription_backend", "faster_whisper"))
     return {
-        "audio_path": str(args.input.resolve()), "model": args.model or config.get("default_model", "small"),
-        "language": args.language, "diarize": bool(diarize and token), "hf_token": token,
+        "audio_path": str(args.input.resolve()), "model": model,
+        "language": args.language, "diarize": bool(diarize and (token or not token_needed)), "hf_token": token,
         "expected_speakers": args.speakers,
-        "diarization_model": config.get("diarization_model", "community-1"),
+        "diarization_model": diarization_model,
         "diarization_mode": config.get("diarization_mode", "conservative"),
         "diarization_start": diarization_start if diarize else "off",
         "diarization_device": config.get("diarization_device", "auto"),
         "performance_profile": args.profile or config.get("performance_profile", "balanced"),
-        "transcription_backend": args.backend or config.get("transcription_backend", "faster_whisper"),
+        "transcription_backend": backend,
         "glossary": config.get("glossary", ""), "diarization_precision": config.get("diarization_precision", "segments"),
     }
 

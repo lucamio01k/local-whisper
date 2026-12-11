@@ -23,9 +23,9 @@ if [[ "$(uname -s)" == "Darwin" && "$(uname -m)" == "arm64" ]]; then
     fi
   fi
   if command -v uv >/dev/null 2>&1; then
-    uv pip install --python "$ROOT/.venv-qwen/bin/python" 'mlx-audio[stt]==0.5.6'
+    uv pip install --python "$ROOT/.venv-qwen/bin/python" 'mlx-audio[stt]==0.6.10'
   else
-    .venv-qwen/bin/python -m pip install 'mlx-audio[stt]==0.5.6'
+    .venv-qwen/bin/python -m pip install 'mlx-audio[stt]==0.6.10'
   fi
 fi
 (cd frontend && npm ci)

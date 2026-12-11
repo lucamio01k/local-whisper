@@ -173,9 +173,39 @@ def cache_signature(audio, model, device, expected=None, minimum=None, maximum=N
     return hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest(), settings
 
 
+def run_nemotron(payload, progress):
+    """Nemotron 3 via mlx-audio. Runs in .venv-qwen; no torch or pyannote."""
+    from backend.nemotron_diarizer import infer_turns as nemotron_turns
+    audio = payload['audio_path']
+    segments = json.loads(Path(payload['segments_path']).read_text())
+    model_path = payload['nemotron_model_path']
+    expected, maximum = payload.get('expected_speakers'), payload.get('max_speakers')
+    signature = {"audio": digest_file(audio), "model": "nemotron-3", "model_path": model_path,
+                 "expected": expected, "max": None if expected else maximum, "pipeline": PIPELINE_VERSION,
+                 "mlx_audio": importlib.metadata.version('mlx-audio')}
+    key = hashlib.sha256(json.dumps(signature, sort_keys=True).encode()).hexdigest()
+    cache_path = Path(audio).parent / 'turns_cache' / (key + '.json')
+    cached = cache_path.exists()
+    if cached:
+        turns = json.loads(cache_path.read_text())
+    else:
+        turns = nemotron_turns(audio, model_path, expected, maximum,
+                               progress=progress if progress.path else None)
+        turns['signature'] = signature
+        atomic_json(cache_path, turns)
+    started = time.monotonic()
+    progress.report('assignment')
+    result = assign_speakers(segments, turns['standard'], turns['exclusive'], payload.get('diarization_precision', 'segments'))
+    progress.report('done', total=1, completed=1)
+    return {"ok": True, "segments": result, "turns": turns, "cache_hit": cached,
+            "assignment_seconds": time.monotonic() - started, "cache_key": key}
+
+
 def run(payload, token):
     progress = DiarizationProgress(payload.get('progress_path'))
     progress.report('preparing')
+    if payload.get('diarization_model') == 'nemotron-3':
+        return run_nemotron(payload, progress)
     audio = payload['audio_path']
     segments = json.loads(Path(payload['segments_path']).read_text())
     model, device = payload.get('diarization_model', 'community-1'), payload.get('diarization_device', 'auto')

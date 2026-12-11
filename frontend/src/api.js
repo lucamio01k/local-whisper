@@ -252,3 +252,18 @@ export async function reviewRequest(path, method = 'GET', body) {
   if (!response.ok) throw new Error(data.detail || 'Operazione fallita')
   return data
 }
+
+export async function fetchStorage() {
+  const r = await fetch(`${BASE}/storage`)
+  if (!r.ok) throw new Error('Errore lettura modelli scaricati')
+  return r.json()
+}
+
+export async function deleteStorageEntry(id) {
+  const r = await fetch(`${BASE}/storage/${id.split('/').map(encodeURIComponent).join('/')}`, { method: 'DELETE' })
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({}))
+    throw new Error(err.detail || 'Errore eliminazione modello')
+  }
+  return r.json()
+}

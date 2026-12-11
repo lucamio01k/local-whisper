@@ -159,7 +159,7 @@ function JobCard({ job, onUpdated, onDeleted }) {
             {/* Meta row */}
             <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs text-gray-500">
               <span className="flex items-center gap-1"><Clock size={11} />{formatDate(job.created_at)}</span>
-              {job.duration && <span>{formatDuration(job.duration)}</span>}
+              {job.duration > 0 && <span>{formatDuration(job.duration)}</span>}
               {job.model && <span className="font-mono">{job.model}</span>}
               {job.language && <span>{job.language.toUpperCase()}</span>}
               {job.segment_count > 0 && <span>{job.segment_count} segmenti</span>}

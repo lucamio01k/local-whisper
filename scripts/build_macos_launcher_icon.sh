@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-RESOURCES="$ROOT/Avvia Local Whisper.app/Contents/Resources"
+RESOURCES="$ROOT/assets"
 SOURCE="$RESOURCES/LocalWhisper-source.png"
 OUTPUT="$RESOURCES/LocalWhisper.icns"
 

@@ -11,3 +11,4 @@ aiofiles>=23.2.1
 httpx>=0.26.0
 huggingface_hub>=0.20.0,<1.0
 ctranslate2>=4.0.0
+pywebview>=6.2

@@ -80,7 +80,7 @@ class AutomaticBackendTests(unittest.TestCase):
     def test_catalog_uses_resolved_backend_and_configuration(self):
         with patch.object(main, 'load_config', return_value={'whisper_backend_preference': 'faster_whisper'}), patch.object(main, 'list_models', side_effect=lambda backend: [{'name': main.QWEN_MODEL if backend == 'qwen3_asr' else 'large-v3-turbo', 'downloaded': True}]):
             catalog = main.model_catalog()
-        self.assertEqual([item['backend'] for item in catalog], ['faster_whisper', 'qwen3_asr'])
+        self.assertEqual([item['backend'] for item in catalog], ['faster_whisper', 'qwen3_asr', 'cohere_asr'])
 
     def test_retry_preserves_failed_job_and_copies_audio(self):
         with tempfile.TemporaryDirectory() as folder:

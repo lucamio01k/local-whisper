@@ -64,7 +64,7 @@ export default function TranscriptView({ jobId, segments, onSeek, onListen, curr
   const displayedSegments = groupBySpeaker
     ? localSegments.reduce((result, seg) => {
         const previous = result[result.length - 1]
-        if (previous && previous.speaker === seg.speaker) {
+        if (previous && seg.speaker && previous.speaker === seg.speaker) {
           previous.end = seg.end
           previous.text = `${previous.text.trimEnd()} ${seg.text.trimStart()}`
         } else {

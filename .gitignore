@@ -9,6 +9,8 @@ config.json
 # Python
 .venv/
 .venv-qwen/
+.venv-lab/
+lab-data/
 __pycache__/
 *.py[cod]
 .pytest_cache/

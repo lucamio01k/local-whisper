@@ -14,6 +14,7 @@ export default function FileUpload({ onFile, onYouTube }) {
   const [ytLoading, setYtLoading] = useState(false)
   const [ytError, setYtError] = useState('')
   const inputRef = useRef(null)
+  const ytRequestRef = useRef(null)
 
   function handleFile(f) {
     setFile(f)
@@ -28,18 +29,24 @@ export default function FileUpload({ onFile, onYouTube }) {
   }
 
   async function handleYtBlur() {
-    if (!ytUrl.trim()) return
+    const url = ytUrl.trim()
+    // Enter seguito da blur: non ripetere la richiesta per lo stesso URL.
+    if (!url || ytRequestRef.current === url) return
+    ytRequestRef.current = url
     setYtLoading(true)
     setYtError('')
     setYtInfo(null)
     try {
-      const info = await getYouTubeInfo(ytUrl.trim())
+      const info = await getYouTubeInfo(url)
+      if (ytRequestRef.current !== url) return // URL cambiato nel frattempo
       setYtInfo(info)
-      onYouTube(ytUrl.trim())
-    } catch (e) {
-      setYtError(e.message)
-    } finally {
+      onYouTube(url)
       setYtLoading(false)
+    } catch (e) {
+      if (ytRequestRef.current !== url) return
+      setYtError(e.message)
+      setYtLoading(false)
+      ytRequestRef.current = null // consente di riprovare lo stesso URL
     }
   }
 
@@ -50,6 +57,7 @@ export default function FileUpload({ onFile, onYouTube }) {
   }
 
   function clearYt() {
+    ytRequestRef.current = null
     setYtUrl('')
     setYtInfo(null)
     setYtError('')
@@ -133,7 +141,7 @@ export default function FileUpload({ onFile, onYouTube }) {
               className="input flex-1"
               placeholder="https://youtube.com/watch?v=..."
               value={ytUrl}
-              onChange={(e) => { setYtUrl(e.target.value); setYtInfo(null); setYtError('') }}
+              onChange={(e) => { ytRequestRef.current = null; setYtUrl(e.target.value); setYtInfo(null); setYtError(''); setYtLoading(false); onYouTube(null) }}
               onBlur={handleYtBlur}
               onKeyDown={(e) => e.key === 'Enter' && handleYtBlur()}
             />
