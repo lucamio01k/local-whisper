@@ -1,0 +1,35 @@
+{
+  "checkpoint": "decisions",
+  "protocol": {
+    "accepted": [
+      "common-token coverage and selection bias",
+      "human probes separated",
+      "hashes and stripped input metadata"
+    ],
+    "discarded": [
+      "primary metric replacement or per-mode mapping changes outside frozen protocol"
+    ]
+  },
+  "final": {
+    "accepted": [
+      "report conditional WDER alongside WER and gold coverage",
+      "avoid unsupported causal claims",
+      "separate fallback and original/replay cost",
+      "keep rules frozen"
+    ],
+    "discarded": [
+      {
+        "suggestion": "Probes cannot score speakers without gold speaker in input",
+        "reason": "Gold speaker intentionally absent from assignment input and retained separately for scoring."
+      },
+      {
+        "suggestion": "ASR is rerun on diarizer-dependent audio boundaries",
+        "reason": "This cycle uses identical frozen ASR text/times; no ASR or audio segmentation inference."
+      },
+      {
+        "suggestion": "Change collar, use cpWER as primary or add bootstrap significance after evaluation",
+        "reason": "Frozen exploratory protocol; retain existing DER collar sensitivity, no significance claim or retrospective metric tuning."
+      }
+    ]
+  }
+}

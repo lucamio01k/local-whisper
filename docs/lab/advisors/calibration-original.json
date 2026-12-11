@@ -1,0 +1,42 @@
+{
+  "checkpoint": "calibration-original",
+  "model": "gemini-3.8-flash-high",
+  "effective_model": null,
+  "status": "done",
+  "prompt": "Consulenza implementazione2/3 Gemini Flash. SOLO estratti, NOtools o file/esecuzioni/modifiche. Rispondi italiano max600parole. Nuove funzioni vere: semantic cache predictions detect everytrigger incl acousticaccepted; raw_request only semantic_state+candidate list+segmentid; top origin=hash baseline_segments+turns. identity modelassets sha/sdk/adapter/max_len1024/deviceCPU/threads. Keys exclude thresholds; errors/UNKNOWN explicit, failure notsealed. Cache-only mode returns refiner_failed oncache miss, never model.resolve. Stage2 offline sweeps frozenworkers. Separate asr_key audio/model/backend/lang/profile/glossary/threads/codefingerprints excludingdiar setting; asr seal containsraw_segments fromrunner (preassign). 3.1reuse calls only existing isolateddiarworker no ASR. semantic-only prior=[]; combinedprior skipsacceptedacoustic, classifier sees originalbaseline. WDERfixedbaseline, diagnostic gold-only exactlexicalalign matchedwords and midpointtimedgold±250ms+uniquegoldturn precision subset; newworderrors lexical allmatches, goldoverlap/mixedcannot judgeuniqueproposals. Oracle scoringbound only.\nCampaign prepare validates12existing55.5sclippairs hashes and unusedevaloriginaltitles. Start explicit; wrapperparentheavyjob, childexecute_run external_job avoidsnestedlock. Childbudget minphase/globaldeadline, scoredeadlinechecked; pairedcompletedIDs, don'tchooseconfig ifmissingcalcases. Fourfuturephases, norealmodelsrunyet. Timecost cacheoriginal semanticinference storedseparate execution; model-load includedfirstresolve. Modelunavailability3.1optional. Racecancelpersist usesfileexclusive. New UI/API still being implemented.\nCritique concrete defects, mathematical pitfalls and essential fixturetests. No proposedarbitrarythresholds. Principle gold neverinference and defaultunchanged. Current39oldLabtests passwithfake workers.",
+  "response_format": "excerpt_from_session_handoff",
+  "response_complete": false,
+  "response": "Aggiungere audio hash/clip scope. Cache-only deve vietare fallback. Test midpoint/overlap, ASR riuso, campioni incompleti. Suggerimenti su non salvare UNKNOWN, escludere load dal budget, lockfile orfani e denominatore WDER su tutte parole.",
+  "recommendations": [
+    {
+      "suggestion": "Scope audio nella cache",
+      "decision": "accepted",
+      "reason": "Hash audio aggiunto; provenienza completa nell’export."
+    },
+    {
+      "suggestion": "Sweep senza fallback ed evidenza abbinata completa",
+      "decision": "accepted",
+      "reason": "Miss esplicito senza resolve; scelta richiede sei clip calibrazione."
+    },
+    {
+      "suggestion": "Non salvare UNKNOWN",
+      "decision": "rejected",
+      "reason": "UNKNOWN è predizione valida; solo fallimenti restano non riutilizzabili."
+    },
+    {
+      "suggestion": "Escludere model load dal budget",
+      "decision": "rejected",
+      "reason": "Piano include caricamento; tempi load/predict/replay separati."
+    },
+    {
+      "suggestion": "Lockfile persistente è lock orfano",
+      "decision": "rejected",
+      "reason": "flock rilasciato dal kernel; esistenza file non implica lock attivo."
+    },
+    {
+      "suggestion": "WDER denominatore tutte parole gold",
+      "decision": "rejected",
+      "reason": "Protocollo WDER condizionale alle corrispondenze lessicali; WER separato."
+    }
+  ]
+}

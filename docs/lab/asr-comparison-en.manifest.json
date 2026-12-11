@@ -1,0 +1,592 @@
+{
+  "id": "7af096132cd84c6d97415cdf5e8a403f",
+  "name": "asr-comparison-en",
+  "created_at": "2026-10-08T20:25:45.138466+00:00",
+  "status": "ready",
+  "owner_pid": null,
+  "datasets": [
+    {
+      "id": "01e5ef9d2a65e2a148e98ea7b9f80a76",
+      "title": "ES2002a Mix-Headset 1",
+      "scenario": "EN clean meeting",
+      "corpus": "AMI",
+      "channel": "Mix-Headset",
+      "created_at": "2026-10-06T20:32:53.051761+00:00",
+      "audio": "audio.wav",
+      "duration": 55.5,
+      "audio_sha256": "c567077ede8a5a33f126d495323e4d9385e369804278a6e4da0a01f29b451688",
+      "reference_sha256": "20d8236228dfeb2da768bbfd0d6947dd86083465685a3be63182326e341ddcd7",
+      "verified": true,
+      "gold": {
+        "text": true,
+        "turns": true,
+        "words": true
+      },
+      "provenance": {
+        "title": "ES2002a Mix-Headset 1",
+        "corpus": "AMI",
+        "language": "en",
+        "split": "calibration",
+        "group": "ES2002",
+        "scenario": "EN clean meeting",
+        "microphone": "Mix-Headset",
+        "source": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2002a/audio/ES2002a.Mix-Headset.wav",
+        "license": "CC BY 4.0",
+        "annotation_sha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
+        "annotation_version": "1.6.2"
+      },
+      "language": "en",
+      "split": "calibration",
+      "group": "ES2002",
+      "original": true,
+      "recipe": null,
+      "source_interval": [
+        60.0,
+        115.5
+      ],
+      "gold_overlap_seconds": 2.6470000000000056,
+      "gold_overlap_ratio": 0.04769369369369379
+    },
+    {
+      "id": "c8cd9020d21c8dff94ea55848d0531ec",
+      "title": "ES2002a Array1-01 1",
+      "scenario": "EN far-field meeting",
+      "corpus": "AMI",
+      "channel": "Array1-01",
+      "created_at": "2026-10-06T20:33:01.029316+00:00",
+      "audio": "audio.wav",
+      "duration": 55.5,
+      "audio_sha256": "4ecbadc314494b8743ed2386264f428660cc7d98bf874f5f89a57a4ee4b9c6f2",
+      "reference_sha256": "20d8236228dfeb2da768bbfd0d6947dd86083465685a3be63182326e341ddcd7",
+      "verified": true,
+      "gold": {
+        "text": true,
+        "turns": true,
+        "words": true
+      },
+      "provenance": {
+        "title": "ES2002a Array1-01 1",
+        "corpus": "AMI",
+        "language": "en",
+        "split": "calibration",
+        "group": "ES2002",
+        "scenario": "EN far-field meeting",
+        "microphone": "Array1-01",
+        "source": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2002a/audio/ES2002a.Array1-01.wav",
+        "license": "CC BY 4.0",
+        "annotation_sha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
+        "annotation_version": "1.6.2"
+      },
+      "language": "en",
+      "split": "calibration",
+      "group": "ES2002",
+      "original": true,
+      "recipe": null,
+      "source_interval": [
+        60.0,
+        115.5
+      ],
+      "gold_overlap_seconds": 2.6470000000000056,
+      "gold_overlap_ratio": 0.04769369369369379
+    },
+    {
+      "id": "a0af71cf3ef9b71d2058907ec8c4817c",
+      "title": "ES2002a Mix-Headset 4",
+      "scenario": "EN clean meeting",
+      "corpus": "AMI",
+      "channel": "Mix-Headset",
+      "created_at": "2026-10-06T20:32:53.860097+00:00",
+      "audio": "audio.wav",
+      "duration": 55.5,
+      "audio_sha256": "698fa0a9dafa4b684c9f8e57ad8b8e5c32467302fbe0996ed33a895860fdb7ba",
+      "reference_sha256": "a117fd33ed4b31e083897d414778a2510fd2463cdac5791d548bb42172bf93df",
+      "verified": true,
+      "gold": {
+        "text": true,
+        "turns": true,
+        "words": true
+      },
+      "provenance": {
+        "title": "ES2002a Mix-Headset 4",
+        "corpus": "AMI",
+        "language": "en",
+        "split": "calibration",
+        "group": "ES2002",
+        "scenario": "EN clean meeting",
+        "microphone": "Mix-Headset",
+        "source": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2002a/audio/ES2002a.Mix-Headset.wav",
+        "license": "CC BY 4.0",
+        "annotation_sha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
+        "annotation_version": "1.6.2"
+      },
+      "language": "en",
+      "split": "calibration",
+      "group": "ES2002",
+      "original": true,
+      "recipe": null,
+      "source_interval": [
+        226.5,
+        282.0
+      ],
+      "gold_overlap_seconds": 7.906999999999925,
+      "gold_overlap_ratio": 0.1424684684684671
+    },
+    {
+      "id": "6d2bf28c5e14bdd7cc09ae5cea009676",
+      "title": "ES2002a Array1-01 4",
+      "scenario": "EN far-field meeting",
+      "corpus": "AMI",
+      "channel": "Array1-01",
+      "created_at": "2026-10-06T20:33:01.890498+00:00",
+      "audio": "audio.wav",
+      "duration": 55.5,
+      "audio_sha256": "0220fa1a9fe77cfe5cb47b7d8874663caa9465c4e77b82ede0ef88243f4fc712",
+      "reference_sha256": "a117fd33ed4b31e083897d414778a2510fd2463cdac5791d548bb42172bf93df",
+      "verified": true,
+      "gold": {
+        "text": true,
+        "turns": true,
+        "words": true
+      },
+      "provenance": {
+        "title": "ES2002a Array1-01 4",
+        "corpus": "AMI",
+        "language": "en",
+        "split": "calibration",
+        "group": "ES2002",
+        "scenario": "EN far-field meeting",
+        "microphone": "Array1-01",
+        "source": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2002a/audio/ES2002a.Array1-01.wav",
+        "license": "CC BY 4.0",
+        "annotation_sha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
+        "annotation_version": "1.6.2"
+      },
+      "language": "en",
+      "split": "calibration",
+      "group": "ES2002",
+      "original": true,
+      "recipe": null,
+      "source_interval": [
+        226.5,
+        282.0
+      ],
+      "gold_overlap_seconds": 7.906999999999925,
+      "gold_overlap_ratio": 0.1424684684684671
+    },
+    {
+      "id": "eced1a3170545e977580ff792b0e1c39",
+      "title": "ES2002a Mix-Headset 5",
+      "scenario": "EN clean meeting",
+      "corpus": "AMI",
+      "channel": "Mix-Headset",
+      "created_at": "2026-10-06T20:32:54.094857+00:00",
+      "audio": "audio.wav",
+      "duration": 55.5,
+      "audio_sha256": "5efbe6d7f2c326bda057d3a63c8c18b85328578bde9867198e0b0b28f8e72f51",
+      "reference_sha256": "1eb4fb9cc869fa5351549696148e67fa5481571cfd8a64f45cd387142a38648e",
+      "verified": true,
+      "gold": {
+        "text": true,
+        "turns": true,
+        "words": true
+      },
+      "provenance": {
+        "title": "ES2002a Mix-Headset 5",
+        "corpus": "AMI",
+        "language": "en",
+        "split": "calibration",
+        "group": "ES2002",
+        "scenario": "EN clean meeting",
+        "microphone": "Mix-Headset",
+        "source": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2002a/audio/ES2002a.Mix-Headset.wav",
+        "license": "CC BY 4.0",
+        "annotation_sha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
+        "annotation_version": "1.6.2"
+      },
+      "language": "en",
+      "split": "calibration",
+      "group": "ES2002",
+      "original": true,
+      "recipe": null,
+      "source_interval": [
+        282.0,
+        337.5
+      ],
+      "gold_overlap_seconds": 12.740999999999985,
+      "gold_overlap_ratio": 0.2295675675675673
+    },
+    {
+      "id": "5ffbdb4ccb6efb1d22c3ae2e146c3515",
+      "title": "ES2002a Array1-01 5",
+      "scenario": "EN far-field meeting",
+      "corpus": "AMI",
+      "channel": "Array1-01",
+      "created_at": "2026-10-06T20:33:02.137227+00:00",
+      "audio": "audio.wav",
+      "duration": 55.5,
+      "audio_sha256": "9bde28f4f89957fdc8fe554978103b749f434839167ee5e4ace0d87ac2096991",
+      "reference_sha256": "1eb4fb9cc869fa5351549696148e67fa5481571cfd8a64f45cd387142a38648e",
+      "verified": true,
+      "gold": {
+        "text": true,
+        "turns": true,
+        "words": true
+      },
+      "provenance": {
+        "title": "ES2002a Array1-01 5",
+        "corpus": "AMI",
+        "language": "en",
+        "split": "calibration",
+        "group": "ES2002",
+        "scenario": "EN far-field meeting",
+        "microphone": "Array1-01",
+        "source": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2002a/audio/ES2002a.Array1-01.wav",
+        "license": "CC BY 4.0",
+        "annotation_sha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
+        "annotation_version": "1.6.2"
+      },
+      "language": "en",
+      "split": "calibration",
+      "group": "ES2002",
+      "original": true,
+      "recipe": null,
+      "source_interval": [
+        282.0,
+        337.5
+      ],
+      "gold_overlap_seconds": 12.740999999999985,
+      "gold_overlap_ratio": 0.2295675675675673
+    },
+    {
+      "id": "27c8d3bac1bb85c4a91a1d90dfc1599e",
+      "title": "ES2003a Mix-Headset 1",
+      "scenario": "EN clean meeting",
+      "corpus": "AMI",
+      "channel": "Mix-Headset",
+      "created_at": "2026-10-06T20:33:06.414476+00:00",
+      "audio": "audio.wav",
+      "duration": 55.5,
+      "audio_sha256": "098463226371198017968b947d76b2b79658b8c3236cc274ad74bcb78b68eece",
+      "reference_sha256": "1e7a6f9b3899a545a816f74fff115c66c8fad383e57571d89ef20d19c9ddc532",
+      "verified": true,
+      "gold": {
+        "text": true,
+        "turns": true,
+        "words": true
+      },
+      "provenance": {
+        "title": "ES2003a Mix-Headset 1",
+        "corpus": "AMI",
+        "language": "en",
+        "split": "evaluation",
+        "group": "ES2003",
+        "scenario": "EN clean meeting",
+        "microphone": "Mix-Headset",
+        "source": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2003a/audio/ES2003a.Mix-Headset.wav",
+        "license": "CC BY 4.0",
+        "annotation_sha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
+        "annotation_version": "1.6.2"
+      },
+      "language": "en",
+      "split": "evaluation",
+      "group": "ES2003",
+      "original": true,
+      "recipe": null,
+      "source_interval": [
+        60.0,
+        115.5
+      ],
+      "gold_overlap_seconds": 0.0,
+      "gold_overlap_ratio": 0.0
+    },
+    {
+      "id": "368f9015f1e9fc312257a6547dcec057",
+      "title": "ES2003a Array1-01 1",
+      "scenario": "EN far-field meeting",
+      "corpus": "AMI",
+      "channel": "Array1-01",
+      "created_at": "2026-10-06T20:33:11.773399+00:00",
+      "audio": "audio.wav",
+      "duration": 55.5,
+      "audio_sha256": "b094edaf22a4dd345eec480976ba72b11da001450dc7041e68911e688265040d",
+      "reference_sha256": "1e7a6f9b3899a545a816f74fff115c66c8fad383e57571d89ef20d19c9ddc532",
+      "verified": true,
+      "gold": {
+        "text": true,
+        "turns": true,
+        "words": true
+      },
+      "provenance": {
+        "title": "ES2003a Array1-01 1",
+        "corpus": "AMI",
+        "language": "en",
+        "split": "evaluation",
+        "group": "ES2003",
+        "scenario": "EN far-field meeting",
+        "microphone": "Array1-01",
+        "source": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2003a/audio/ES2003a.Array1-01.wav",
+        "license": "CC BY 4.0",
+        "annotation_sha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
+        "annotation_version": "1.6.2"
+      },
+      "language": "en",
+      "split": "evaluation",
+      "group": "ES2003",
+      "original": true,
+      "recipe": null,
+      "source_interval": [
+        60.0,
+        115.5
+      ],
+      "gold_overlap_seconds": 0.0,
+      "gold_overlap_ratio": 0.0
+    },
+    {
+      "id": "d704e862f414938baf9481d3840839a5",
+      "title": "ES2003a Mix-Headset 4",
+      "scenario": "EN clean meeting",
+      "corpus": "AMI",
+      "channel": "Mix-Headset",
+      "created_at": "2026-10-06T20:33:07.106986+00:00",
+      "audio": "audio.wav",
+      "duration": 55.5,
+      "audio_sha256": "5a24bbf5d3d08b320b00d8887177d7f977ab60fbb285c8818158590d83d40760",
+      "reference_sha256": "613e8172c46577f1a99800358974791e663805c4e672c3d650f8a4ceba75fcc8",
+      "verified": true,
+      "gold": {
+        "text": true,
+        "turns": true,
+        "words": true
+      },
+      "provenance": {
+        "title": "ES2003a Mix-Headset 4",
+        "corpus": "AMI",
+        "language": "en",
+        "split": "evaluation",
+        "group": "ES2003",
+        "scenario": "EN clean meeting",
+        "microphone": "Mix-Headset",
+        "source": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2003a/audio/ES2003a.Mix-Headset.wav",
+        "license": "CC BY 4.0",
+        "annotation_sha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
+        "annotation_version": "1.6.2"
+      },
+      "language": "en",
+      "split": "evaluation",
+      "group": "ES2003",
+      "original": true,
+      "recipe": null,
+      "source_interval": [
+        226.5,
+        282.0
+      ],
+      "gold_overlap_seconds": 7.428000000000054,
+      "gold_overlap_ratio": 0.1338378378378388
+    },
+    {
+      "id": "5f9e57f767819da7efed3360a8985859",
+      "title": "ES2003a Array1-01 4",
+      "scenario": "EN far-field meeting",
+      "corpus": "AMI",
+      "channel": "Array1-01",
+      "created_at": "2026-10-06T20:33:12.554626+00:00",
+      "audio": "audio.wav",
+      "duration": 55.5,
+      "audio_sha256": "adb0a3a007ece781f1bf3fedd904db6269cf4ff761e599702ae01e45b373aa83",
+      "reference_sha256": "613e8172c46577f1a99800358974791e663805c4e672c3d650f8a4ceba75fcc8",
+      "verified": true,
+      "gold": {
+        "text": true,
+        "turns": true,
+        "words": true
+      },
+      "provenance": {
+        "title": "ES2003a Array1-01 4",
+        "corpus": "AMI",
+        "language": "en",
+        "split": "evaluation",
+        "group": "ES2003",
+        "scenario": "EN far-field meeting",
+        "microphone": "Array1-01",
+        "source": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2003a/audio/ES2003a.Array1-01.wav",
+        "license": "CC BY 4.0",
+        "annotation_sha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
+        "annotation_version": "1.6.2"
+      },
+      "language": "en",
+      "split": "evaluation",
+      "group": "ES2003",
+      "original": true,
+      "recipe": null,
+      "source_interval": [
+        226.5,
+        282.0
+      ],
+      "gold_overlap_seconds": 7.428000000000054,
+      "gold_overlap_ratio": 0.1338378378378388
+    },
+    {
+      "id": "62eb00d3aee0408ddd3d2c90e5492e45",
+      "title": "ES2003a Mix-Headset 7",
+      "scenario": "EN clean meeting",
+      "corpus": "AMI",
+      "channel": "Mix-Headset",
+      "created_at": "2026-10-06T20:33:07.933037+00:00",
+      "audio": "audio.wav",
+      "duration": 55.5,
+      "audio_sha256": "775c6fcc9762d2c90bbb4df02c219ce2b1fc543eca0297e89d930de2903d8c49",
+      "reference_sha256": "cf3f51aec876765df69ac69140fdf4bb5bbd8e8f72fd294f05f6ad616e492074",
+      "verified": true,
+      "gold": {
+        "text": true,
+        "turns": true,
+        "words": true
+      },
+      "provenance": {
+        "title": "ES2003a Mix-Headset 7",
+        "corpus": "AMI",
+        "language": "en",
+        "split": "evaluation",
+        "group": "ES2003",
+        "scenario": "EN clean meeting",
+        "microphone": "Mix-Headset",
+        "source": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2003a/audio/ES2003a.Mix-Headset.wav",
+        "license": "CC BY 4.0",
+        "annotation_sha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
+        "annotation_version": "1.6.2"
+      },
+      "language": "en",
+      "split": "evaluation",
+      "group": "ES2003",
+      "original": true,
+      "recipe": null,
+      "source_interval": [
+        393.0,
+        448.5
+      ],
+      "gold_overlap_seconds": 1.9680000000000177,
+      "gold_overlap_ratio": 0.03545945945945978
+    },
+    {
+      "id": "19da34656c0f88561b013da5a42ed4b4",
+      "title": "ES2003a Array1-01 7",
+      "scenario": "EN far-field meeting",
+      "corpus": "AMI",
+      "channel": "Array1-01",
+      "created_at": "2026-10-06T20:33:13.186707+00:00",
+      "audio": "audio.wav",
+      "duration": 55.5,
+      "audio_sha256": "d56707f470c6f82e0478c92a099960fab76e00ca9b763946803aa042b2a5569e",
+      "reference_sha256": "cf3f51aec876765df69ac69140fdf4bb5bbd8e8f72fd294f05f6ad616e492074",
+      "verified": true,
+      "gold": {
+        "text": true,
+        "turns": true,
+        "words": true
+      },
+      "provenance": {
+        "title": "ES2003a Array1-01 7",
+        "corpus": "AMI",
+        "language": "en",
+        "split": "evaluation",
+        "group": "ES2003",
+        "scenario": "EN far-field meeting",
+        "microphone": "Array1-01",
+        "source": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2003a/audio/ES2003a.Array1-01.wav",
+        "license": "CC BY 4.0",
+        "annotation_sha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
+        "annotation_version": "1.6.2"
+      },
+      "language": "en",
+      "split": "evaluation",
+      "group": "ES2003",
+      "original": true,
+      "recipe": null,
+      "source_interval": [
+        393.0,
+        448.5
+      ],
+      "gold_overlap_seconds": 1.9680000000000177,
+      "gold_overlap_ratio": 0.03545945945945978
+    }
+  ],
+  "duration": 666.0,
+  "pipeline": {
+    "model": "large-v3-turbo",
+    "transcription_backend": "whisper_cpp",
+    "performance_profile": "balanced",
+    "language": "en",
+    "glossary": "",
+    "expected_speakers": null,
+    "diarization_model": "community-1",
+    "diarization_precision": "segments",
+    "diarization_device": "auto"
+  },
+  "variants": [
+    "baseline",
+    "acoustic",
+    "laya_temporal",
+    "acoustic_laya"
+  ],
+  "budget_seconds": 6856.797936290968,
+  "phase_budget_seconds": 1800,
+  "resource_profile": "light",
+  "criteria": {
+    "wder_gain": 0.01,
+    "precision": 0.9,
+    "minimum_changed_words": 20,
+    "new_error_rate": 0.01,
+    "maximum_der_increase": 0.01
+  },
+  "future_asr": [],
+  "selection_note": "Exploratory: evaluation meeting already examined; microphones correlated; no automatic promotion",
+  "phases": [],
+  "locked": null,
+  "advisor": [
+    {
+      "checkpoint": "protocol",
+      "status": "done",
+      "model": "gemini-3.1-pro-high",
+      "effective_model": null,
+      "seconds": 28.769707874860615,
+      "budget_included": false
+    },
+    {
+      "checkpoint": "calibration",
+      "status": "done",
+      "model": "gemini-3.8-flash-high",
+      "effective_model": null,
+      "seconds": 30.79067079210654,
+      "budget_included": false
+    }
+  ],
+  "cancel_requested": false,
+  "error": null,
+  "asr_configurations": [
+    {
+      "id": "turbo",
+      "model": "large-v3-turbo",
+      "transcription_backend": "whisper_cpp"
+    },
+    {
+      "id": "v3",
+      "model": "large-v3",
+      "transcription_backend": "whisper_cpp"
+    },
+    {
+      "id": "qwen",
+      "model": "qwen3-asr-1.7b",
+      "transcription_backend": "qwen3_asr"
+    }
+  ],
+  "asr_availability": {},
+  "shared_turns": {},
+  "fixed_attribution_mappings": {},
+  "schema_version": 2,
+  "retry_provenance": {
+    "prior_campaign_id": "cc48ac8675df45459adada929a69d5f2",
+    "prior_elapsed_seconds": 343.2020637090318,
+    "reason": "Native point anchors and verified hyphen token conversion; unknown masked text remains unavailable",
+    "global_authorized_seconds": 7200
+  }
+}

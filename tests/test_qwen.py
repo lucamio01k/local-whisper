@@ -200,7 +200,7 @@ class QwenIntegrationTests(unittest.TestCase):
         turns = [(0, 2, 'A'), (2, 4, 'B')]
         result = assign_speakers(segments, turns, turns, 'words')
         self.assertEqual([item['speaker'] for item in result], ['Speaker 1', 'Speaker 2'])
-        self.assertEqual(' '.join(item['text'] for item in result), segments[0]['text'])
+        self.assertEqual(''.join(item['text'] for item in result), segments[0]['text'])
         self.assertTrue(result[0]['words'][1]['timing_issue'])
 
 

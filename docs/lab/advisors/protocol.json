@@ -1,0 +1,29 @@
+{
+  "checkpoint": "protocol",
+  "model": "gemini-3.1-pro-high",
+  "effective_model": null,
+  "status": "done",
+  "timing": "before implementation changes; earlier part of this session",
+  "prompt": "Consulenza implementazione1/3, italiano max650 parole. NO strumenti/letture/scritture/esecuzioni. Valuta solo fatti forniti. Utente autorizza implementare Lab ma vieta inferenza reale e download in questa consegna. branch benchmark-lab, vecchi run intatti. Heavy gate FIFO e workers isolati. Lab gia frozen snapshot ASR/Pyannote/acoustic, replay baseline/acoustic/acoustic_laya su baseline originale. Gold solo scoring. Cache snapshot non include semantic threshold/context (voluto: contiene origine e non predizioni). Laya CPU locale choiceclassifier lazy con UNKNOWN, independent temporal/acoustic support, zero changes ultimo smoke. Hardcoded community1 nelLab, engine supporta3.1. ASRturbo balanced English glossaryempty expectedNone. Nuova campagna12clips55.5s=11.1min,6calibrationES2002a/6evalES2003a, duecanali correlati. Preparazione senza inferenza; esecuzione esplicita futura, max2h4x30min.\nImplementare semantic-only con temporal support; cache raw alltrigger inclacousticaccepted keyed baseline/candidates/context/prompt/modelhash/sdk/inferargs excludesacceptancethreshold; WDERbaseline mapfixed e diagnostic detector/candidate/rawproposal/acceptance; oracle bound scoringonly. ReuseimmutableASR percommunity1 vs3.1 no repeatedASR. Futurelarge-v3/Qwen not integrate now. Sweepcontext2/5 semantic.85/.9/.95 acousticparamfixed. ReadonlyGemini checkpointcal/final futuro, solo diff/testreviews oggi.\nCritica contratti e pericoli, suggerisci testfixtures e compatibility, no marketing. Nessuna richiesta di implementazione o di benchmark.",
+  "response_format": "excerpt_from_session_handoff",
+  "response_complete": false,
+  "response": "Cache: omissione soglie corretta; salvare UNKNOWN grezzo. Origine ASR agnostica al diarizzatore. Test cache/invalidazione/UNKNOWN/riuso ASR. Verificare scritture concorrenti. Ipotesi di contesto condiviso fra canali e race FIFO.",
+  "recommendations": [
+    {
+      "suggestion": "Cache raw e origine ASR separata",
+      "decision": "accepted",
+      "reason": "Contratti implementati e testati; input originale senza gold."
+    },
+    {
+      "suggestion": "Lock fra scrittori cache",
+      "decision": "accepted",
+      "reason": "Lock esclusivo per chiave prima di leggere/predire/salvare."
+    },
+    {
+      "suggestion": "Contesto fra canali / race FIFO",
+      "decision": "rejected",
+      "reason": "Clip indipendenti; parent heavy gate resta unico proprietario."
+    }
+  ],
+  "note": "Full stdout of original consultation unavailable after context handoff; excerpt explicitly retained, no fabricated transcript."
+}

@@ -1,0 +1,1112 @@
+{
+  "campaign_id": "bad83cfaa4804349b7c48dca8354aafb",
+  "status": "partial",
+  "elapsed_seconds": 87.265784874995,
+  "smoke": {
+    "performance": {
+      "total_seconds": 1.5568059170036577,
+      "refiner_seconds": 0.0,
+      "peak_ram_bytes": 237223936,
+      "peak_footprint_bytes": 217236872,
+      "wall_seconds_including_scoring": 2.143384208000498,
+      "ram_method": "sampled_process_tree_rss_250ms",
+      "memory_limit_bytes": 4294967296,
+      "memory_samples": 5,
+      "memory_complete_samples": 5,
+      "resource_policy": {
+        "threads": 4,
+        "rss_gib": 4,
+        "memory_limit_bytes": 4294967296,
+        "monitor_interval_seconds": 0.25,
+        "memory_scope": "worker_and_descendants",
+        "tree_watchdog": true,
+        "method": "summed_tree_rss_and_macos_physical_footprint",
+        "limitation": "Sampled watchdog, not allocation quota; shared pages may be counted conservatively"
+      }
+    },
+    "device": "metal"
+  },
+  "resource_policy": {
+    "community-1": {
+      "threads": 2,
+      "rss_gib": 4,
+      "memory_limit_bytes": 4294967296,
+      "monitor_interval_seconds": 0.25,
+      "memory_scope": "worker_and_descendants",
+      "tree_watchdog": true,
+      "method": "summed_tree_rss_and_macos_physical_footprint",
+      "limitation": "Sampled watchdog, not allocation quota; shared pages may be counted conservatively"
+    },
+    "nemotron-3": {
+      "threads": 4,
+      "rss_gib": 4,
+      "memory_limit_bytes": 4294967296,
+      "monitor_interval_seconds": 0.25,
+      "memory_scope": "worker_and_descendants",
+      "tree_watchdog": true,
+      "method": "summed_tree_rss_and_macos_physical_footprint",
+      "limitation": "Sampled watchdog, not allocation quota; shared pages may be counted conservatively"
+    }
+  },
+  "resource_authorization": {
+    "native_cpu_threads": 4,
+    "memory_limit_bytes": 4294967296,
+    "source": "Explicit user authorization and approved 4 GiB worker plan in this chat",
+    "scope": "current Mac; worker plus descendants; server/browser excluded"
+  },
+  "memory_compatible_all_models": false,
+  "blocked_models": {
+    "community-1": {
+      "reason": "memory_limit_exceeded",
+      "memory_limit_bytes": 4294967296,
+      "peak_ram_bytes": 459505664,
+      "peak_footprint_bytes": 4307502904,
+      "memory_samples": 13,
+      "memory_complete_samples": 12,
+      "resource_policy": {
+        "threads": 2,
+        "rss_gib": 4,
+        "memory_limit_bytes": 4294967296,
+        "monitor_interval_seconds": 0.25,
+        "memory_scope": "worker_and_descendants",
+        "tree_watchdog": true,
+        "method": "summed_tree_rss_and_macos_physical_footprint",
+        "limitation": "Sampled watchdog, not allocation quota; shared pages may be counted conservatively"
+      }
+    }
+  },
+  "paired_clips": 0,
+  "individual": [
+    {
+      "split": "calibration",
+      "channel": "all",
+      "diarizer": "nemotron-3",
+      "clips": 6,
+      "metrics": {
+        "transcript_025": {
+          "der": 0.3300921941271799,
+          "speaker_seconds": 257.93399999999986,
+          "error_seconds": 85.14199999999997,
+          "confusion_seconds": 0.45200000000000173,
+          "missed_seconds": 82.73799999999991,
+          "false_alarm_seconds": 1.9520000000000457
+        },
+        "transcript_0": {
+          "der": 0.3932961186676105,
+          "speaker_seconds": 305.2559999999998,
+          "error_seconds": 120.05600000000003,
+          "confusion_seconds": 1.7810000000001658,
+          "missed_seconds": 112.55199999999985,
+          "false_alarm_seconds": 5.72300000000001
+        },
+        "words_025": {
+          "der": 0.21483998867176424,
+          "speaker_seconds": 211.85999999999996,
+          "error_seconds": 45.51599999999996,
+          "confusion_seconds": 0.44400000000000617,
+          "missed_seconds": 39.581999999999994,
+          "false_alarm_seconds": 5.489999999999963
+        },
+        "words_0": {
+          "der": 0.2651842060378635,
+          "speaker_seconds": 234.51999999999998,
+          "error_seconds": 62.19099999999975,
+          "confusion_seconds": 1.6439999999999841,
+          "missed_seconds": 48.31999999999988,
+          "false_alarm_seconds": 12.226999999999883
+        }
+      },
+      "seconds": 3.7254429159802385,
+      "count_correct": 2,
+      "peak_ram_bytes": 275578880,
+      "peak_footprint_bytes": 247317920,
+      "assignment": [
+        {
+          "der": 0.3833926508331584,
+          "pyannote_der": 0.3300921941271799,
+          "wer": 0.28418230563002683,
+          "wder": 0.018214936247723135,
+          "reference_words": 746,
+          "word_errors": 212,
+          "aligned_correct_words": 549,
+          "speaker_word_errors": 10,
+          "clips": 6,
+          "coverage": {
+            "wer": 6,
+            "der": 6,
+            "wder": 6
+          },
+          "gold_seconds": 325.82,
+          "audio_seconds": 333.0,
+          "total_seconds": 0.23737608297960833,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "turbo",
+          "precision": "segments",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 662
+          }
+        },
+        {
+          "der": 0.3524196112183735,
+          "pyannote_der": 0.3300921941271799,
+          "wer": 0.28418230563002683,
+          "wder": 0.122040072859745,
+          "reference_words": 746,
+          "word_errors": 212,
+          "aligned_correct_words": 549,
+          "speaker_word_errors": 67,
+          "clips": 6,
+          "coverage": {
+            "wer": 6,
+            "der": 6,
+            "wder": 6
+          },
+          "gold_seconds": 325.82,
+          "audio_seconds": 333.0,
+          "total_seconds": 0.28376895799010526,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "turbo",
+          "precision": "words",
+          "assignment_counts": {
+            "direct_timed_words": 609,
+            "inherited_words": 53,
+            "segment_fallback_words": 0
+          }
+        },
+        {
+          "der": 0.524211620026828,
+          "pyannote_der": 0.3300921941271799,
+          "wer": 0.21983914209115282,
+          "wder": 0.1649659863945578,
+          "reference_words": 746,
+          "word_errors": 164,
+          "aligned_correct_words": 588,
+          "speaker_word_errors": 97,
+          "clips": 6,
+          "coverage": {
+            "wer": 6,
+            "der": 6,
+            "wder": 6
+          },
+          "gold_seconds": 325.82,
+          "audio_seconds": 333.0,
+          "total_seconds": 0.23039112499100156,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "qwen",
+          "precision": "segments",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 671
+          }
+        },
+        {
+          "der": 0.524211620026828,
+          "pyannote_der": 0.3300921941271799,
+          "wer": 0.21983914209115282,
+          "wder": 0.1649659863945578,
+          "reference_words": 746,
+          "word_errors": 164,
+          "aligned_correct_words": 588,
+          "speaker_word_errors": 97,
+          "clips": 6,
+          "coverage": {
+            "wer": 6,
+            "der": 6,
+            "wder": 6
+          },
+          "gold_seconds": 325.82,
+          "audio_seconds": 333.0,
+          "total_seconds": 0.20162250098655932,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "qwen",
+          "precision": "words",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 671
+          }
+        }
+      ],
+      "comparative": false
+    },
+    {
+      "split": "calibration",
+      "channel": "Mix-Headset",
+      "diarizer": "nemotron-3",
+      "clips": 3,
+      "metrics": {
+        "transcript_025": {
+          "der": 0.3196399078834118,
+          "speaker_seconds": 128.96699999999993,
+          "error_seconds": 41.22299999999994,
+          "confusion_seconds": 0.08200000000000074,
+          "missed_seconds": 40.46399999999993,
+          "false_alarm_seconds": 0.6770000000000138
+        },
+        "transcript_0": {
+          "der": 0.3839727966035069,
+          "speaker_seconds": 152.6279999999999,
+          "error_seconds": 58.60500000000002,
+          "confusion_seconds": 0.6370000000000822,
+          "missed_seconds": 55.53799999999992,
+          "false_alarm_seconds": 2.4300000000000175
+        },
+        "words_025": {
+          "der": 0.20130274709713913,
+          "speaker_seconds": 105.92999999999998,
+          "error_seconds": 21.323999999999945,
+          "confusion_seconds": 0.0,
+          "missed_seconds": 19.123999999999963,
+          "false_alarm_seconds": 2.1999999999999815
+        },
+        "words_0": {
+          "der": 0.25324066177724597,
+          "speaker_seconds": 117.25999999999999,
+          "error_seconds": 29.694999999999858,
+          "confusion_seconds": 0.5969999999999906,
+          "missed_seconds": 23.418999999999926,
+          "false_alarm_seconds": 5.678999999999943
+        }
+      },
+      "seconds": 2.130707831980544,
+      "count_correct": 2,
+      "peak_ram_bytes": 273956864,
+      "peak_footprint_bytes": 244516256,
+      "assignment": [
+        {
+          "der": 0.41376476152814273,
+          "pyannote_der": 0.3196399078834118,
+          "wer": 0.2225201072386059,
+          "wder": 0.0,
+          "reference_words": 373,
+          "word_errors": 83,
+          "aligned_correct_words": 296,
+          "speaker_word_errors": 0,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 162.91,
+          "audio_seconds": 166.5,
+          "total_seconds": 0.11999170799390413,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "turbo",
+          "precision": "segments",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 336
+          }
+        },
+        {
+          "der": 0.4064760752750703,
+          "pyannote_der": 0.3196399078834118,
+          "wer": 0.2225201072386059,
+          "wder": 0.10472972972972973,
+          "reference_words": 373,
+          "word_errors": 83,
+          "aligned_correct_words": 296,
+          "speaker_word_errors": 31,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 162.91,
+          "audio_seconds": 166.5,
+          "total_seconds": 0.13956524900277145,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "turbo",
+          "precision": "words",
+          "assignment_counts": {
+            "direct_timed_words": 299,
+            "inherited_words": 37,
+            "segment_fallback_words": 0
+          }
+        },
+        {
+          "der": 0.524211620026828,
+          "pyannote_der": 0.3196399078834118,
+          "wer": 0.18498659517426275,
+          "wder": 0.17207792207792208,
+          "reference_words": 373,
+          "word_errors": 69,
+          "aligned_correct_words": 308,
+          "speaker_word_errors": 53,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 162.91,
+          "audio_seconds": 166.5,
+          "total_seconds": 0.12044149999564979,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "qwen",
+          "precision": "segments",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 342
+          }
+        },
+        {
+          "der": 0.524211620026828,
+          "pyannote_der": 0.3196399078834118,
+          "wer": 0.18498659517426275,
+          "wder": 0.17207792207792208,
+          "reference_words": 373,
+          "word_errors": 69,
+          "aligned_correct_words": 308,
+          "speaker_word_errors": 53,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 162.91,
+          "audio_seconds": 166.5,
+          "total_seconds": 0.10164770898700226,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "qwen",
+          "precision": "words",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 342
+          }
+        }
+      ],
+      "comparative": false
+    },
+    {
+      "split": "calibration",
+      "channel": "Array1-01",
+      "diarizer": "nemotron-3",
+      "clips": 3,
+      "metrics": {
+        "transcript_025": {
+          "der": 0.3405444803709479,
+          "speaker_seconds": 128.96699999999993,
+          "error_seconds": 43.91900000000002,
+          "confusion_seconds": 0.370000000000001,
+          "missed_seconds": 42.27399999999999,
+          "false_alarm_seconds": 1.2750000000000319
+        },
+        "transcript_0": {
+          "der": 0.402619440731714,
+          "speaker_seconds": 152.6279999999999,
+          "error_seconds": 61.45100000000001,
+          "confusion_seconds": 1.1440000000000836,
+          "missed_seconds": 57.01399999999993,
+          "false_alarm_seconds": 3.2929999999999917
+        },
+        "words_025": {
+          "der": 0.2283772302463893,
+          "speaker_seconds": 105.92999999999998,
+          "error_seconds": 24.192000000000014,
+          "confusion_seconds": 0.44400000000000617,
+          "missed_seconds": 20.458000000000027,
+          "false_alarm_seconds": 3.289999999999981
+        },
+        "words_0": {
+          "der": 0.2771277502984811,
+          "speaker_seconds": 117.25999999999999,
+          "error_seconds": 32.49599999999989,
+          "confusion_seconds": 1.0469999999999935,
+          "missed_seconds": 24.900999999999954,
+          "false_alarm_seconds": 6.54799999999994
+        }
+      },
+      "seconds": 1.5947350839996943,
+      "count_correct": 0,
+      "peak_ram_bytes": 275578880,
+      "peak_footprint_bytes": 247317920,
+      "assignment": [
+        {
+          "der": 0.353020540138174,
+          "pyannote_der": 0.3405444803709479,
+          "wer": 0.34584450402144773,
+          "wder": 0.039525691699604744,
+          "reference_words": 373,
+          "word_errors": 129,
+          "aligned_correct_words": 253,
+          "speaker_word_errors": 10,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 162.91,
+          "audio_seconds": 166.5,
+          "total_seconds": 0.1173843749857042,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "turbo",
+          "precision": "segments",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 326
+          }
+        },
+        {
+          "der": 0.29836314716167667,
+          "pyannote_der": 0.3405444803709479,
+          "wer": 0.34584450402144773,
+          "wder": 0.1422924901185771,
+          "reference_words": 373,
+          "word_errors": 129,
+          "aligned_correct_words": 253,
+          "speaker_word_errors": 36,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 162.91,
+          "audio_seconds": 166.5,
+          "total_seconds": 0.1442037089873338,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "turbo",
+          "precision": "words",
+          "assignment_counts": {
+            "direct_timed_words": 310,
+            "inherited_words": 16,
+            "segment_fallback_words": 0
+          }
+        },
+        {
+          "der": 0.524211620026828,
+          "pyannote_der": 0.3405444803709479,
+          "wer": 0.2546916890080429,
+          "wder": 0.15714285714285714,
+          "reference_words": 373,
+          "word_errors": 95,
+          "aligned_correct_words": 280,
+          "speaker_word_errors": 44,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 162.91,
+          "audio_seconds": 166.5,
+          "total_seconds": 0.10994962499535177,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "qwen",
+          "precision": "segments",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 329
+          }
+        },
+        {
+          "der": 0.524211620026828,
+          "pyannote_der": 0.3405444803709479,
+          "wer": 0.2546916890080429,
+          "wder": 0.15714285714285714,
+          "reference_words": 373,
+          "word_errors": 95,
+          "aligned_correct_words": 280,
+          "speaker_word_errors": 44,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 162.91,
+          "audio_seconds": 166.5,
+          "total_seconds": 0.09997479199955706,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "qwen",
+          "precision": "words",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 329
+          }
+        }
+      ],
+      "comparative": false
+    },
+    {
+      "split": "evaluation",
+      "channel": "all",
+      "diarizer": "nemotron-3",
+      "clips": 6,
+      "metrics": {
+        "transcript_025": {
+          "der": 0.18457799004481437,
+          "speaker_seconds": 257.9560000000003,
+          "error_seconds": 47.61300000000019,
+          "confusion_seconds": 0.006000000000021544,
+          "missed_seconds": 46.859000000000165,
+          "false_alarm_seconds": 0.7480000000000069
+        },
+        "transcript_0": {
+          "der": 0.21765223221043978,
+          "speaker_seconds": 277.43800000000016,
+          "error_seconds": 60.385000000000026,
+          "confusion_seconds": 0.4050000000000722,
+          "missed_seconds": 56.62100000000007,
+          "false_alarm_seconds": 3.358999999999882
+        },
+        "words_025": {
+          "der": 0.16507056451612886,
+          "speaker_seconds": 238.08000000000015,
+          "error_seconds": 39.29999999999998,
+          "confusion_seconds": 0.13999999999998636,
+          "missed_seconds": 35.10800000000009,
+          "false_alarm_seconds": 4.051999999999912
+        },
+        "words_0": {
+          "der": 0.19428796844181467,
+          "speaker_seconds": 253.5000000000001,
+          "error_seconds": 49.252000000000045,
+          "confusion_seconds": 0.8359999999998671,
+          "missed_seconds": 38.87000000000016,
+          "false_alarm_seconds": 9.546000000000017
+        }
+      },
+      "seconds": 3.922161208029138,
+      "count_correct": 5,
+      "peak_ram_bytes": 275185664,
+      "peak_footprint_bytes": 249071008,
+      "assignment": [
+        {
+          "der": 0.2764580005892483,
+          "pyannote_der": 0.18457799004481437,
+          "wer": 0.2829736211031175,
+          "wder": 0.0032626427406199023,
+          "reference_words": 834,
+          "word_errors": 236,
+          "aligned_correct_words": 613,
+          "speaker_word_errors": 2,
+          "clips": 6,
+          "coverage": {
+            "wer": 6,
+            "der": 6,
+            "wder": 6
+          },
+          "gold_seconds": 330.96,
+          "audio_seconds": 333.0,
+          "total_seconds": 0.2804209999740124,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "turbo",
+          "precision": "segments",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 700
+          }
+        },
+        {
+          "der": 0.2778380809130246,
+          "pyannote_der": 0.18457799004481437,
+          "wer": 0.2829736211031175,
+          "wder": 0.11419249592169657,
+          "reference_words": 834,
+          "word_errors": 236,
+          "aligned_correct_words": 613,
+          "speaker_word_errors": 70,
+          "clips": 6,
+          "coverage": {
+            "wer": 6,
+            "der": 6,
+            "wder": 6
+          },
+          "gold_seconds": 330.96,
+          "audio_seconds": 333.0,
+          "total_seconds": 0.27411462500458583,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "turbo",
+          "precision": "words",
+          "assignment_counts": {
+            "direct_timed_words": 668,
+            "inherited_words": 32,
+            "segment_fallback_words": 0
+          }
+        },
+        {
+          "der": 0.44923165190962766,
+          "pyannote_der": 0.18457799004481437,
+          "wer": 0.23741007194244604,
+          "wder": 0.0941358024691358,
+          "reference_words": 834,
+          "word_errors": 198,
+          "aligned_correct_words": 648,
+          "speaker_word_errors": 61,
+          "clips": 6,
+          "coverage": {
+            "wer": 6,
+            "der": 6,
+            "wder": 6
+          },
+          "gold_seconds": 330.96,
+          "audio_seconds": 333.0,
+          "total_seconds": 0.21843687498767395,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "qwen",
+          "precision": "segments",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 721
+          }
+        },
+        {
+          "der": 0.44923165190962766,
+          "pyannote_der": 0.18457799004481437,
+          "wer": 0.23741007194244604,
+          "wder": 0.0941358024691358,
+          "reference_words": 834,
+          "word_errors": 198,
+          "aligned_correct_words": 648,
+          "speaker_word_errors": 61,
+          "clips": 6,
+          "coverage": {
+            "wer": 6,
+            "der": 6,
+            "wder": 6
+          },
+          "gold_seconds": 330.96,
+          "audio_seconds": 333.0,
+          "total_seconds": 0.2001674580242252,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "qwen",
+          "precision": "words",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 721
+          }
+        }
+      ],
+      "comparative": false
+    },
+    {
+      "split": "evaluation",
+      "channel": "Mix-Headset",
+      "diarizer": "nemotron-3",
+      "clips": 3,
+      "metrics": {
+        "transcript_025": {
+          "der": 0.18291491572206134,
+          "speaker_seconds": 128.97800000000015,
+          "error_seconds": 23.592000000000056,
+          "confusion_seconds": 0.0,
+          "missed_seconds": 23.178000000000065,
+          "false_alarm_seconds": 0.4139999999999917
+        },
+        "transcript_0": {
+          "der": 0.21606989669764012,
+          "speaker_seconds": 138.71900000000008,
+          "error_seconds": 29.972999999999956,
+          "confusion_seconds": 0.19100000000003092,
+          "missed_seconds": 28.088000000000008,
+          "false_alarm_seconds": 1.6939999999999196
+        },
+        "words_025": {
+          "der": 0.15846774193548385,
+          "speaker_seconds": 119.04000000000008,
+          "error_seconds": 18.86400000000001,
+          "confusion_seconds": 0.06999999999999318,
+          "missed_seconds": 17.132000000000048,
+          "false_alarm_seconds": 1.6619999999999693
+        },
+        "words_0": {
+          "der": 0.18885207100591733,
+          "speaker_seconds": 126.75000000000006,
+          "error_seconds": 23.937000000000033,
+          "confusion_seconds": 0.3679999999999275,
+          "missed_seconds": 18.997000000000085,
+          "false_alarm_seconds": 4.5720000000000205
+        }
+      },
+      "seconds": 1.9576405420084484,
+      "count_correct": 3,
+      "peak_ram_bytes": 273514496,
+      "peak_footprint_bytes": 249071008,
+      "assignment": [
+        {
+          "der": 0.30990556529020485,
+          "pyannote_der": 0.18291491572206134,
+          "wer": 0.26139088729016785,
+          "wder": 0.0,
+          "reference_words": 417,
+          "word_errors": 109,
+          "aligned_correct_words": 315,
+          "speaker_word_errors": 0,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 165.48,
+          "audio_seconds": 166.5,
+          "total_seconds": 0.12619766498391982,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "turbo",
+          "precision": "segments",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 358
+          }
+        },
+        {
+          "der": 0.3100218641938938,
+          "pyannote_der": 0.18291491572206134,
+          "wer": 0.26139088729016785,
+          "wder": 0.10158730158730159,
+          "reference_words": 417,
+          "word_errors": 109,
+          "aligned_correct_words": 315,
+          "speaker_word_errors": 32,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 165.48,
+          "audio_seconds": 166.5,
+          "total_seconds": 0.13709720999759156,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "turbo",
+          "precision": "words",
+          "assignment_counts": {
+            "direct_timed_words": 336,
+            "inherited_words": 22,
+            "segment_fallback_words": 0
+          }
+        },
+        {
+          "der": 0.44923165190962766,
+          "pyannote_der": 0.18291491572206134,
+          "wer": 0.19904076738609114,
+          "wder": 0.10263929618768329,
+          "reference_words": 417,
+          "word_errors": 83,
+          "aligned_correct_words": 341,
+          "speaker_word_errors": 35,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 165.48,
+          "audio_seconds": 166.5,
+          "total_seconds": 0.11381154099944979,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "qwen",
+          "precision": "segments",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 379
+          }
+        },
+        {
+          "der": 0.44923165190962766,
+          "pyannote_der": 0.18291491572206134,
+          "wer": 0.19904076738609114,
+          "wder": 0.10263929618768329,
+          "reference_words": 417,
+          "word_errors": 83,
+          "aligned_correct_words": 341,
+          "speaker_word_errors": 35,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 165.48,
+          "audio_seconds": 166.5,
+          "total_seconds": 0.10610937501769513,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "qwen",
+          "precision": "words",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 379
+          }
+        }
+      ],
+      "comparative": false
+    },
+    {
+      "split": "evaluation",
+      "channel": "Array1-01",
+      "diarizer": "nemotron-3",
+      "clips": 3,
+      "metrics": {
+        "transcript_025": {
+          "der": 0.1862410643675674,
+          "speaker_seconds": 128.97800000000015,
+          "error_seconds": 24.021000000000136,
+          "confusion_seconds": 0.006000000000021544,
+          "missed_seconds": 23.681000000000097,
+          "false_alarm_seconds": 0.3340000000000152
+        },
+        "transcript_0": {
+          "der": 0.21923456772323946,
+          "speaker_seconds": 138.71900000000008,
+          "error_seconds": 30.41200000000007,
+          "confusion_seconds": 0.21400000000004127,
+          "missed_seconds": 28.533000000000065,
+          "false_alarm_seconds": 1.6649999999999625
+        },
+        "words_025": {
+          "der": 0.17167338709677385,
+          "speaker_seconds": 119.04000000000008,
+          "error_seconds": 20.43599999999997,
+          "confusion_seconds": 0.06999999999999318,
+          "missed_seconds": 17.976000000000038,
+          "false_alarm_seconds": 2.389999999999943
+        },
+        "words_0": {
+          "der": 0.19972386587771204,
+          "speaker_seconds": 126.75000000000006,
+          "error_seconds": 25.315000000000012,
+          "confusion_seconds": 0.4679999999999396,
+          "missed_seconds": 19.873000000000076,
+          "false_alarm_seconds": 4.973999999999996
+        }
+      },
+      "seconds": 1.9645206660206895,
+      "count_correct": 2,
+      "peak_ram_bytes": 275185664,
+      "peak_footprint_bytes": 246941088,
+      "assignment": [
+        {
+          "der": 0.24301043588829171,
+          "pyannote_der": 0.1862410643675674,
+          "wer": 0.30455635491606714,
+          "wder": 0.006711409395973154,
+          "reference_words": 417,
+          "word_errors": 127,
+          "aligned_correct_words": 298,
+          "speaker_word_errors": 2,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 165.48,
+          "audio_seconds": 166.5,
+          "total_seconds": 0.15422333499009255,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "turbo",
+          "precision": "segments",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 342
+          }
+        },
+        {
+          "der": 0.2456542976321554,
+          "pyannote_der": 0.1862410643675674,
+          "wer": 0.30455635491606714,
+          "wder": 0.12751677852348994,
+          "reference_words": 417,
+          "word_errors": 127,
+          "aligned_correct_words": 298,
+          "speaker_word_errors": 38,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 165.48,
+          "audio_seconds": 166.5,
+          "total_seconds": 0.13701741500699427,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "turbo",
+          "precision": "words",
+          "assignment_counts": {
+            "direct_timed_words": 332,
+            "inherited_words": 10,
+            "segment_fallback_words": 0
+          }
+        },
+        {
+          "der": 0.44923165190962766,
+          "pyannote_der": 0.1862410643675674,
+          "wer": 0.27577937649880097,
+          "wder": 0.08469055374592833,
+          "reference_words": 417,
+          "word_errors": 115,
+          "aligned_correct_words": 307,
+          "speaker_word_errors": 26,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 165.48,
+          "audio_seconds": 166.5,
+          "total_seconds": 0.10462533398822416,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "qwen",
+          "precision": "segments",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 342
+          }
+        },
+        {
+          "der": 0.44923165190962766,
+          "pyannote_der": 0.1862410643675674,
+          "wer": 0.27577937649880097,
+          "wder": 0.08469055374592833,
+          "reference_words": 417,
+          "word_errors": 115,
+          "aligned_correct_words": 307,
+          "speaker_word_errors": 26,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 165.48,
+          "audio_seconds": 166.5,
+          "total_seconds": 0.09405808300653007,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 0,
+          "asr_id": "qwen",
+          "precision": "words",
+          "assignment_counts": {
+            "direct_timed_words": 0,
+            "inherited_words": 0,
+            "segment_fallback_words": 342
+          }
+        }
+      ],
+      "comparative": false
+    }
+  ],
+  "assessment": [
+    {
+      "asr_id": "turbo",
+      "promising": false,
+      "reasons": [
+        "incomplete_paired_clips",
+        "insufficient_word_coverage",
+        "common_wder_no_gain_or_regression"
+      ],
+      "der_gain": null,
+      "production_default_unchanged": true,
+      "limitation": "Training/development AMI overlap; exploratory even if criteria pass"
+    },
+    {
+      "asr_id": "qwen",
+      "promising": false,
+      "reasons": [
+        "incomplete_paired_clips",
+        "insufficient_word_coverage",
+        "common_wder_no_gain_or_regression"
+      ],
+      "der_gain": null,
+      "production_default_unchanged": true,
+      "limitation": "Training/development AMI overlap; exploratory even if criteria pass"
+    }
+  ],
+  "assignment_cases": 48,
+  "advisor": [
+    {
+      "status": "done",
+      "checkpoint": "final",
+      "model": "Gemini 3.8 Flash (High)",
+      "effective_model": null,
+      "seconds": 33.82022316700022
+    }
+  ],
+  "metrics_comparative": null,
+  "limitations": [
+    {
+      "status": "training_development_overlap",
+      "meetings": {
+        "ES2002": "scenario train / full-corpus ASR train",
+        "ES2003": "scenario development / full-corpus ASR train"
+      },
+      "source": "https://groups.inf.ed.ac.uk/ami/corpus/datasets.shtml",
+      "model_training_source": "https://huggingface.co/nvidia/Nemotron-3-Diarization",
+      "reason": "Both meetings belong to AMI train/development partitions reported in Nemotron training. Not an independent unseen evaluation."
+    },
+    "Transcript turns include internal pauses; word intervals are separate sensitivity gold, not repaired transcript gold",
+    "4 GiB sampled watchdog; conservative tree footprint; short clips only",
+    "Community-1 aborted on first clip; no matched model comparison",
+    "Qwen word mode fell back to segments for all evaluation words; not a word-assignment improvement test"
+  ],
+  "verification": {
+    "python_full_tests": 169,
+    "targeted_resource_native_tests": 24,
+    "frontend_tests": 8,
+    "build": "passed",
+    "git_diff_check": "passed",
+    "manual_ui": [
+      "resource selector and default Community-1",
+      "running polling and memory",
+      "partial state and exclusion reasons",
+      "individual results distinct from paired comparisons",
+      "microphone and reference collar filters",
+      "case reference and audio playback",
+      "JSON 48 cases / 12 native outputs and CSV 72 rows with reason column"
+    ],
+    "origins_and_previous_campaigns_unchanged": true,
+    "assets_downloaded_this_cycle": false,
+    "new_asr_inference": false,
+    "commit_or_push": false
+  },
+  "exports": {
+    "json": "lab-data/campaigns/bad83cfaa4804349b7c48dca8354aafb/export.json",
+    "csv": "lab-data/campaigns/bad83cfaa4804349b7c48dca8354aafb/export.csv"
+  }
+}

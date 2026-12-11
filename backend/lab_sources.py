@@ -45,6 +45,9 @@ def heavy_gate(root, job, job_id):
             if job_id.startswith('lab-'):
                 record=root/'runs'/job_id[4:]/'record.json'
                 if record.exists() and json.loads(record.read_text()).get('cancel_requested'): job['cancel_requested']=True
+            if job_id.startswith('campaign-'):
+                record=root/'campaigns'/job_id[9:]/'record.json'
+                if record.exists() and json.loads(record.read_text()).get('cancel_requested'): job['cancel_requested']=True
             if job.get('cancel_requested'):
                 yield False
                 return

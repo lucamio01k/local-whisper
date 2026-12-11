@@ -1,6 +1,6 @@
 """Explicit metric contracts. Missing gold => null, never an invented zero."""
 import re
-from backend.quality import valid_interval
+from backend.quality import valid_interval,word_text_spans
 
 
 def normalized(text):
@@ -50,7 +50,10 @@ def token_speakers(segments):
         words = segment.get('words') or []
         detailed = [(token, w.get('speaker', segment.get('speaker'))) for w in words for token in normalized(w.get('word', ''))]
         text_tokens = normalized(segment.get('text', ''))
-        if [t for t, _ in detailed] == text_tokens:
+        mapped=word_text_spans(segment.get('text',''),words)
+        if mapped['status']=='verified':
+            result.extend((t,w.get('speaker',segment.get('speaker'))) for w,(a,b) in zip(words,mapped['spans']) for t in normalized(segment['text'][a:b]))
+        elif [t for t, _ in detailed] == text_tokens:
             result.extend(detailed)
         else:
             result.extend((t, segment.get('speaker')) for t in text_tokens)
@@ -66,6 +69,43 @@ def annotation(turns):
     return ann
 
 
+def lexical_hypothesis(segments, regions, duration):
+    """Mask text by native anchors; point anchors are lexical, not word intervals.
+
+    Qwen aligner can remove hyphens (user-friendly -> userfriendly). Only that
+    exact conversion is accepted. Native text/times remain untouched.
+    Unknown boundary text makes lexical metrics unavailable, not deletions.
+    """
+    import math
+    result = []
+    for s in segments:
+        text = normalized(s.get('text', ''))
+        if regions == [[0, duration]]:
+            result.extend(token_speakers([s])); continue
+        words = s.get('words') or []
+        detailed = [(t, w) for w in words for t in normalized(w.get('word', ''))]
+        groups = None
+        mapped=word_text_spans(s.get('text',''),words)
+        if mapped['status']=='verified':
+            groups=[(t,w) for w,(a,b) in zip(words,mapped['spans']) for t in normalized(s['text'][a:b])]
+        elif [t for t, _ in detailed] == text:
+            groups = [(t, w) for t, w in detailed]
+        else:
+            compounds = re.findall(r'\w+(?:-\w+)*', s.get('text', '').lower())
+            if [t for t, _ in detailed] == [t.replace('-', '') for t in compounds]:
+                groups = [(t, w) for compound, (_, w) in zip(compounds, detailed) for t in normalized(compound)]
+        if groups and all(isinstance(w.get(k), (int, float)) and math.isfinite(w[k])
+                          for _, w in groups for k in ('start', 'end')) and all(
+                          0 <= w['start'] <= w['end'] <= duration+.001 for _, w in groups):
+            result.extend((t, w.get('speaker', s.get('speaker'))) for t, w in groups
+                          if any(a <= (w['start']+w['end'])/2 < b for a, b in regions))
+        elif valid_interval(s) and any(a <= s['start'] and s['end'] <= b+.001 for a, b in regions):
+            result.extend(token_speakers([s]))
+        elif text and valid_interval(s) and any(s['start'] < b and s['end'] > a for a, b in regions):
+            return None
+    return result
+
+
 def evaluate(reference, segments, duration, raw_turns=None, fixed_mapping=None):
     from pyannote.core import Segment, Timeline
     from pyannote.metrics.diarization import DiarizationErrorRate
@@ -78,18 +118,9 @@ def evaluate(reference, segments, duration, raw_turns=None, fixed_mapping=None):
     regions = reference.get('uem', [[0,duration]])
     scores['gold_seconds'] = sum(b-a for a,b in regions)
     scores['audio_seconds'] = duration
-    # Do not score anonymized/boundary regions. Prefer genuine predicted word times.
-    import copy
-    scoring_segments = []
-    for s in segments:
-        detailed = s.get('words') or []
-        if detailed and all(valid_interval(w) for w in detailed):
-            words = [w for w in detailed if any(a <= (w['start']+w['end'])/2 < b for a,b in regions)]
-            if words: scoring_segments.append({**s,'words':words,'text':' '.join(w['word'] for w in words)})
-        elif valid_interval(s) and any(a <= s['start'] and s['end'] <= b+.001 for a,b in regions):
-            scoring_segments.append(copy.deepcopy(s))
-        elif regions == [[0,duration]]: scoring_segments.append(copy.deepcopy(s))
-    hypothesis = token_speakers(scoring_segments)
+    hypothesis = lexical_hypothesis(segments, regions, duration)
+    if hypothesis is None:
+        scores['warnings'].append('Predicted boundary text cannot be masked with native anchors; lexical metrics unavailable')
     ref_words = reference.get('words') or []
     ref_text = reference.get('text')
     if regions != [[0,duration]] and ref_words and all(valid_interval(w) for w in ref_words):
@@ -99,7 +130,7 @@ def evaluate(reference, segments, duration, raw_turns=None, fixed_mapping=None):
         else:
             ref_words=[w for w in ref_words if any(a <= (w['start']+w['end'])/2 < b for a,b in regions)]
             if ref_text is not None: ref_text=' '.join(w['word'] for w in ref_words)
-    if ref_text is not None:
+    if ref_text is not None and hypothesis is not None:
         a, b = normalized(ref_text), [t for t, _ in hypothesis]
         scores['reference_words'] = len(a)
         scores['word_errors'] = edit_distance(a, b)
@@ -128,7 +159,7 @@ def evaluate(reference, segments, duration, raw_turns=None, fixed_mapping=None):
     if fixed_mapping is not None:
         mapping=fixed_mapping
     scores['attribution_speaker_mapping']=mapping
-    if mapping is not None and ref_words:
+    if mapping is not None and ref_words and hypothesis is not None:
         ref_tokens = [(t, w.get('speaker')) for w in ref_words for t in normalized(w.get('word', ''))]
         if ref_text is not None and [t for t, _ in ref_tokens] != normalized(ref_text):
             scores['warnings'].append('Gold text and words disagree; WDER unavailable')

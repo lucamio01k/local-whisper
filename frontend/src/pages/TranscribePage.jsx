@@ -127,6 +127,7 @@ export default function TranscribePage() {
   const [diarize, setDiarize] = useState(true)
   const [expectedSpeakers, setExpectedSpeakers] = useState('')
   const [speakerMode, setSpeakerMode] = useState('auto')
+  const [diarizationModel, setDiarizationModel] = useState('community-1')
   const [tokenConfigured, setTokenConfigured] = useState(null)
   const [diarizationMode, setDiarizationMode] = useState('conservative')
   const [diarizationStart, setDiarizationStart] = useState('auto')
@@ -165,7 +166,9 @@ export default function TranscribePage() {
       if (cfg.default_model === 'qwen3-asr-1.7b') setQwenWordTimes(cfg.performance_profile === 'quality')
       else setPerformanceProfile(cfg.performance_profile || 'balanced')
       setDiarize((cfg.diarization_enabled ?? true) && cfg.diarization_start !== 'off')
-      setTokenConfigured(Boolean(cfg.hf_token_set))
+      setTokenConfigured(Boolean(cfg.hf_token_set) || cfg.diarization_model==='nemotron-3')
+      setDiarizationModel(cfg.diarization_model || 'community-1')
+      if (cfg.diarization_model==='nemotron-3') { setSpeakerMode('auto'); setExpectedSpeakers(''); setMinSpeakers(''); setMaxSpeakers('') }
       setDiarizationMode(cfg.diarization_mode || 'conservative')
       setDiarizationStart(cfg.diarization_start === 'after' ? 'after' : 'auto')
       setDiarizationDevice(cfg.diarization_device || 'auto')
@@ -538,6 +541,7 @@ export default function TranscribePage() {
         </div>
 
         <DiarizationPanel
+          manualCount={diarizationModel!=='nemotron-3'} modelLabel={diarizationModel==='nemotron-3' ? 'Nemotron 3 · sperimentale' : 'Community / Pyannote'}
           enabled={diarize} onEnabledChange={setDiarize}
           speakerMode={speakerMode} onSpeakerModeChange={setSpeakerMode}
           expectedSpeakers={expectedSpeakers} onExpectedSpeakersChange={setExpectedSpeakers}

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Save, Eye, EyeOff, ExternalLink, CheckCircle } from 'lucide-react'
 import { fetchConfig, saveConfig } from '../api'
+import SpeakerAssignmentHint from '../components/SpeakerAssignmentHint'
 
 const WHISPER_MODELS = [
   { id: 'tiny', label: 'Tiny' },
@@ -46,8 +47,10 @@ export default function SettingsPage() {
   const [showToken, setShowToken] = useState(false)
   const [saved, setSaved] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [diarizers, setDiarizers] = useState([])
 
   useEffect(() => {
+    fetch('/api/diarization/models').then(r => r.json()).then(setDiarizers).catch(() => {})
     fetchConfig()
       .then(data => { setCfg(data); setLoading(false) })
       .catch(() => setLoading(false))
@@ -153,6 +156,7 @@ export default function SettingsPage() {
               <option key={model.id} value={model.id}>{model.label}</option>
             ))}
           </select>
+          <SpeakerAssignmentHint model={cfg.default_model} />
         </div>
         <details className="rounded-lg border border-white/10 p-3">
           <summary className="cursor-pointer text-sm text-gray-300">Avanzate: motore Whisper</summary>
@@ -247,15 +251,16 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="label">Modello pyannote</label>
+            <label className="label">Modello diarizzazione</label>
             <select
             className="input"
             value={cfg.diarization_model || 'community-1'}
             onChange={(e) => setCfg(c => ({ ...c, diarization_model: e.target.value }))}
           >
-            <option value="community-1">Community-1</option>
-            <option value="3.1">Speaker diarization 3.1</option>
+            {(diarizers.length ? diarizers : [{id:'community-1',label:'Community-1',available:true},{id:'3.1',label:'Speaker diarization 3.1',available:true}]).map(d => <option key={d.id} value={d.id} disabled={!d.available}>{d.label}{!d.available ? ' · non disponibile' : ''}</option>)}
           </select>
+          {diarizers.filter(d => d.reason).map(d => <p key={d.id} className="text-xs text-amber-300 mt-2">{d.label}: {d.reason}</p>)}
+          {diarizers.some(d=>d.id==='nemotron-3'&&d.available)&&<p className="text-xs text-gray-400 mt-2">Nemotron sperimentale: 4 thread nativi, watchdog 4 GiB per worker completo; server/browser esclusi. Community-1 resta predefinito.</p>}
         </div>
 
         <div>

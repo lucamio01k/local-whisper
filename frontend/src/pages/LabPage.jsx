@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { reviewRequest } from '../api'
 import LabCharts, { AudioWindow } from './LabCharts'
+import LabCampaign from './LabCampaign'
 import mediaFormats from '../../../shared/media-formats.json'
 
 const percentage = value => value == null ? '—' : `${(value * 100).toFixed(2)}%`
@@ -11,6 +12,7 @@ const inputClass = 'w-full bg-gray-900 border border-white/10 rounded-lg px-3 py
 
 export default function LabPage() {
   const [catalog, setCatalog] = useState(null)
+  const [diarizers, setDiarizers] = useState([])
   const [datasets, setDatasets] = useState([])
   const [runs, setRuns] = useState([])
   const [datasetId, setDatasetId] = useState('')
@@ -61,6 +63,7 @@ export default function LabPage() {
   }
   useEffect(() => {
     let alive = true
+    reviewRequest('/diarization/models').then(data => { if (alive) setDiarizers(data) }).catch(() => {})
     reviewRequest('/lab').then(data => {
       if (alive) { setCatalog(data); setParameters(data.parameters); setPipeline(data.pipeline) }
     }).catch(e => { if (alive) setError(e.message) })
@@ -86,7 +89,7 @@ export default function LabPage() {
   }
   async function start() {
     await act(async () => {
-      const allowedPipeline = Object.fromEntries(['model', 'language', 'expected_speakers', 'diarization_precision', 'performance_profile', 'diarization_device', 'transcription_backend'].filter(k => pipeline[k] !== undefined).map(k => [k, pipeline[k]]))
+      const allowedPipeline = Object.fromEntries(['model', 'language', 'expected_speakers', 'diarization_precision', 'performance_profile', 'diarization_device', 'transcription_backend', 'diarization_model', 'glossary'].filter(k => pipeline[k] !== undefined).map(k => [k, pipeline[k]]))
       const run = await reviewRequest('/lab/runs', 'POST', { ...selectionBody(), variants, parameters, pipeline: allowedPipeline, notes, mode, budget_seconds: budgetMinutes * 60, resource_profile: resourceProfile, repetitions: mode === 'frozen' ? 1 : repetitions })
       setActiveRunId(run.id)
     })
@@ -99,6 +102,7 @@ export default function LabPage() {
   return <div className="space-y-6">
     <div><h1 className="text-2xl font-semibold">Benchmark / Lab</h1><p className="text-gray-400 mt-2">Esperimenti locali separati. Baseline congelata e confronti da audio. Suite locali IT/EN, budget regolabili e gold esplicito.</p></div>
     {error && <p role="alert" className="text-red-300 bg-red-950/30 rounded-lg p-3">{error}</p>}
+    <LabCampaign />
     <div className="bg-white/5 p-5 rounded-xl space-y-3"><h2 className="font-semibold">Catalogo e accesso</h2>
       <p className="text-sm">Disco: {((suiteCatalog?.used_bytes || 0) / 1e6).toFixed(1)} MB / 2000 MB · preparazione {suiteCatalog?.preparation.status}</p>
       {suiteCatalog?.sources.map(source => <p key={source.id} className="text-sm"><a className="text-brand-400" href={source.url} target="_blank" rel="noreferrer">{source.id.toUpperCase()}</a> · {source.language} · {source.status} · {source.license}</p>)}
@@ -134,15 +138,17 @@ export default function LabPage() {
         <label className="block text-sm">{suiteId === 'single' ? 'Dataset' : 'Audio catalogo (ascolto)'}<select className={inputClass} value={datasetId} onChange={e => setDatasetId(e.target.value)}><option value="">Scegli dataset</option>{datasets.map(ds => <option key={ds.id} value={ds.id}>{ds.title} · {(ds.duration / 60).toFixed(1)} min · {ds.verified ? 'gold' : 'non verificato'}</option>)}</select></label>
         {datasetId && <><AudioWindow datasetId={datasetId} /><p className="text-xs text-gray-400">{datasets.find(d => d.id === datasetId)?.scenario} · {JSON.stringify(datasets.find(d => d.id === datasetId)?.gold)} · {datasets.find(d => d.id === datasetId)?.split || 'user'} · {datasets.find(d => d.id === datasetId)?.channel || 'microfono non documentato'} · overlap gold {((datasets.find(d => d.id === datasetId)?.gold_overlap_ratio || 0) * 100).toFixed(1)}%</p></>}
         {suiteId === 'single' && <div className="grid grid-cols-2 gap-3"><label className="text-sm">Inizio (s)<input className={inputClass} type="number" min="0" value={intervalStart} onChange={e => setIntervalStart(e.target.value)} /></label><label className="text-sm">Fine (s, opzionale)<input className={inputClass} type="number" min="0" value={intervalEnd} onChange={e => setIntervalEnd(e.target.value)} /></label></div>}
-        {catalog && Object.entries(catalog.variants).map(([key, label]) => <label className="flex gap-2 text-sm" key={key}><input type="checkbox" checked={variants.includes(key)} disabled={key === 'baseline'} onChange={e => setVariants(current => e.target.checked ? (mode === 'complete' ? ['baseline', key] : [...current, key]) : current.filter(v => v !== key))} />{label}</label>)}
+        {catalog && Object.entries(catalog.variants).map(([key, label]) => <label className="flex gap-2 text-sm" key={key}><input type="checkbox" checked={variants.includes(key)} disabled={key === 'baseline' || (pipeline.diarization_model==='nemotron-3' && key.startsWith('acoustic'))} onChange={e => setVariants(current => e.target.checked ? (mode === 'complete' ? ['baseline', key] : [...current, key]) : current.filter(v => v !== key))} />{label}</label>)}
         {catalog && Object.entries(catalog.models).map(([key, model]) => <p key={key} className={`text-xs ${model.available ? 'text-green-300' : 'text-amber-300'}`}>{key}: {model.reason}</p>)}
         <div className="grid grid-cols-2 gap-3">
           <label className="text-sm">Lingua<input className={inputClass} placeholder="auto / it / en" value={pipeline.language || ''} onChange={e => setPipeline(p => ({ ...p, language: e.target.value || null }))} /></label>
-          <label className="text-sm">Speaker attesi<input className={inputClass} type="number" min="1" max="20" placeholder="auto" value={pipeline.expected_speakers ?? ''} onChange={e => setPipeline(p => ({ ...p, expected_speakers: e.target.value ? Number(e.target.value) : null }))} /></label>
+          <label className="text-sm">Speaker attesi<input className={inputClass} type="number" min="1" max="20" disabled={pipeline.diarization_model==='nemotron-3'} placeholder="auto" value={pipeline.expected_speakers ?? ''} onChange={e => setPipeline(p => ({ ...p, expected_speakers: e.target.value ? Number(e.target.value) : null }))} /></label>
           <label className="text-sm">Attribuzione<select className={inputClass} value={pipeline.diarization_precision || 'segments'} onChange={e => setPipeline(p => ({ ...p, diarization_precision: e.target.value }))}><option value="segments">Per segmento</option><option value="words">Per parola</option></select></label>
           <label className="text-sm">Profilo ASR<select className={inputClass} value={pipeline.performance_profile || 'balanced'} onChange={e => setPipeline(p => ({ ...p, performance_profile: e.target.value }))}>{['fast', 'balanced', 'quality'].map(p => <option key={p}>{p}</option>)}</select></label>
+          <label className="text-sm">Modello diarizzazione<select className={inputClass} value={pipeline.diarization_model || 'community-1'} onChange={e => { setPipeline(p => ({ ...p, diarization_model: e.target.value, expected_speakers: null })); if (e.target.value==='nemotron-3') setVariants(['baseline']) }}>{(diarizers.length ? diarizers : [{id:'community-1',label:'Community-1',available:true},{id:'3.1',label:'3.1 · pesi locali',available:true}]).map(d => <option key={d.id} value={d.id} disabled={!d.available}>{d.label}</option>)}</select></label>
+          <label className="text-sm">Glossario<input className={inputClass} value={pipeline.glossary || ''} onChange={e => setPipeline(p => ({ ...p, glossary: e.target.value }))} /></label>
         </div>
-        <p className="text-xs text-gray-400">ASR: {pipeline.model} · {pipeline.transcription_backend} · Pyannote {pipeline.diarization_device}. Impostazioni congelate per ogni confronto.</p>
+        <p className="text-xs text-gray-400">{pipeline.diarization_model==='nemotron-3' && 'Nemotron: massimo 8 speaker automatici; refiner acustico non disponibile. '}ASR: {pipeline.model} · {pipeline.transcription_backend} · Pyannote {pipeline.diarization_device}. Impostazioni congelate per ogni confronto.</p>
         <label className="block text-sm">Note esperimento<input className={inputClass} maxLength={2000} value={notes} onChange={e => setNotes(e.target.value)} /></label>
         <button className="btn-primary" disabled={busy || (!datasetId && suiteId === 'single') || !!preview?.error} onClick={start}>Esegui confronto</button>
       </div>

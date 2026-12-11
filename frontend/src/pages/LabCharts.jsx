@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
-const colors = { baseline: '#94a3b8', acoustic: '#38bdf8', acoustic_laya: '#c084fc', acoustic_gliner: '#fbbf24' }
+const colors = { baseline: '#94a3b8', acoustic: '#38bdf8', laya_temporal: '#4ade80', acoustic_laya: '#c084fc', acoustic_gliner: '#fbbf24' }
 const fmt = (value, metric) => value == null ? '—' : ['wer', 'der', 'wder'].includes(metric) ? `${(value * 100).toFixed(2)}%` : value.toFixed(2)
 
 export default function LabCharts({ run, onCase }) {
@@ -8,14 +8,16 @@ export default function LabCharts({ run, onCase }) {
   const [cost, setCost] = useState('total_seconds')
   const [split, setSplit] = useState('evaluation')
   const [kind, setKind] = useState('original')
+  useEffect(() => { setSplit(run?.dataset?.split || run?.results?.[0]?.split || 'evaluation') }, [run?.id, run?.dataset?.split])
   if (!run?.results?.length) return null
   const rows = run.results.filter(r => (!r.split || r.split === split) && (kind === 'all' || r.original === (kind === 'original')))
   const groups = (run.aggregates || []).filter(r => r.split === split && (kind === 'all' || r.original === (kind === 'original')))
   const qualityRows = groups.filter(r => r[quality] != null)
   const maximum = Math.max(.01, ...qualityRows.map(r => r[quality]))
-  const costValue = row => cost === 'peak_ram_bytes' ? row.performance[cost] / 1024 ** 3 : row.performance[cost]
-  const costMax = Math.max(.01, ...rows.map(costValue))
-  const points = rows.filter(r => r.metrics.wder != null)
+  const costValue = row => row.performance?.[cost] == null ? null : cost === 'peak_ram_bytes' ? row.performance[cost] / 1024 ** 3 : row.performance[cost]
+  const costRows = rows.filter(row => Number.isFinite(costValue(row)))
+  const costMax = Math.max(.01, ...costRows.map(costValue))
+  const points = rows.filter(r => r.metrics.wder != null && Number.isFinite(r.performance?.refiner_seconds))
   const maxTime = Math.max(1, ...points.map(r => r.performance.refiner_seconds))
   return <div className="space-y-4 bg-white/5 p-5 rounded-xl">
     <h2 className="font-semibold">Grafici · {run.mode || 'complete'} · {run.selection || 'complete'} · {run.status}</h2>
@@ -39,7 +41,7 @@ export default function LabCharts({ run, onCase }) {
         {!qualityRows.length && <p className="text-gray-400 text-sm mt-3">Reference adeguata assente per questa selezione.</p>}
       </div>
       <div><label className="text-sm">Costo <select className="bg-gray-900 rounded p-2" value={cost} onChange={e => setCost(e.target.value)}>{['total_seconds', 'rtf', 'peak_ram_bytes'].map(m => <option key={m}>{m}</option>)}</select></label>
-        {rows.map((row, i) => <button className="block w-full text-left text-xs mt-3" key={i} onClick={() => onCase(row)}>
+        {costRows.map((row, i) => <button className="block w-full text-left text-xs mt-3" key={i} onClick={() => onCase(row)}>
           {row.language} · {row.scenario} · {row.variant}: {fmt(costValue(row), cost)} {cost === 'peak_ram_bytes' ? 'GiB RSS' : cost === 'rtf' ? 'RTF' : 's'}
           <span className="block h-3 rounded mt-1" style={{ width: `${Math.max(1, costValue(row) / costMax * 100)}%`, background: colors[row.variant] }} />
         </button>)}

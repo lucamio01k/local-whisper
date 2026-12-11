@@ -5,7 +5,8 @@ import os
 from pathlib import Path
 from backend.lab_dataset import load_dataset
 from backend.lab_sources import canonical_clip
-from backend.storage import atomic_json, digest_file
+from backend.storage import digest_file
+from backend.lab_storage import atomic_json
 
 RESOURCE_PROFILES = {'light': {'threads':2, 'rss_gib':8}, 'balanced': {'threads':4, 'rss_gib':10}, 'heavy': {'threads':8, 'rss_gib':10}}
 SELECTIONS = {'small':120., 'medium':600., 'complete':None}
@@ -28,7 +29,8 @@ def select(root, body):
     seed = body.get('seed',42)
     if type(seed) is not int: raise ValueError('Selection seed must be integer')
     suite = json.loads(suite_path(root,body['suite_id']).read_text()) if body.get('suite_id') else None
-    ids = suite['dataset_ids'] if suite else [body.get('dataset_id')]
+    ids = body.get('dataset_ids', suite['dataset_ids'] if suite else [body.get('dataset_id')])
+    if not isinstance(ids,list) or not ids or len(ids)!=len(set(ids)): raise ValueError('Unique dataset IDs required')
     datasets = [load_dataset(root,id)[0] for id in ids]
     if body.get('split'):
         if body['split'] not in ('calibration','evaluation'): raise ValueError('Invalid split')
@@ -76,6 +78,12 @@ def snapshot_key(dataset, pipeline, parameters, resource, implementation):
     prep = {k:parameters[k] for k in ('ambiguity_margin','audio_window','min_audio')}
     value = {'audio':dataset['audio_sha256'],'gold':dataset['reference_sha256'],'pipeline':pipeline,
              'detector':prep,'threads':resource['threads'],'implementation':implementation}
+    return hashlib.sha256(json.dumps(value,sort_keys=True).encode()).hexdigest()
+
+
+def asr_key(dataset, pipeline, resource, implementation):
+    settings={k:pipeline.get(k) for k in ('model','transcription_backend','language','performance_profile','glossary')}
+    value={'audio':dataset['audio_sha256'],'settings':settings,'threads':resource['threads'],'implementation':implementation}
     return hashlib.sha256(json.dumps(value,sort_keys=True).encode()).hexdigest()
 
 

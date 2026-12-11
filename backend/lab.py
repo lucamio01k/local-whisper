@@ -11,14 +11,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from fastapi import BackgroundTasks, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
-from backend.storage import atomic_json, digest_file
+from backend.storage import digest_file
+from backend.lab_storage import atomic_json
 from backend.refinement import RefinementConfig, REFINEMENT_VERSION
 from backend.lab_dataset import finalize, load_dataset, parse_rttm, SCENARIOS
 from backend.lab_models import availability
 
 ROOT = Path(__file__).resolve().parents[1]
 LAB_DIR = ROOT/'lab-data'
-VARIANTS = {'baseline': 'Baseline', 'acoustic': 'Pyannote + Acoustic', 'acoustic_laya': 'Pyannote + Acoustic + Laya',
+VARIANTS = {'baseline': 'Baseline', 'acoustic': 'Pyannote + Acoustic', 'laya_temporal': 'Laya + supporto temporale', 'acoustic_laya': 'Pyannote + Acoustic + Laya',
             'acoustic_gliner': 'Pyannote + Acoustic + GLiNER'}
 
 
@@ -57,12 +58,14 @@ def version_info():
 def pipeline_config(body, context):
     cfg = context.load_config()
     settings = body.get('pipeline') or {}
-    allowed = {'model', 'language', 'expected_speakers', 'diarization_precision', 'performance_profile', 'diarization_device', 'transcription_backend'}
+    allowed = {'model', 'language', 'expected_speakers', 'diarization_precision', 'performance_profile', 'diarization_device', 'transcription_backend', 'diarization_model', 'glossary'}
     if set(settings)-allowed: raise ValueError('Unknown pipeline setting')
     model = settings.get('model', cfg.get('default_model', 'large-v3-turbo'))
-    if model not in context.WHISPER_MODELS: raise ValueError('Lab baseline requires Whisper model')
+    qwen = model == 'qwen3-asr-1.7b'
+    if model not in context.WHISPER_MODELS and not qwen: raise ValueError('Unknown Lab ASR model')
     backend = settings.get('transcription_backend') or context._backend_for_model(model, cfg.get('whisper_backend_preference', 'auto'))
-    if backend not in ('whisper_cpp', 'faster_whisper'): raise ValueError('Lab requires Whisper backend')
+    if backend not in ('whisper_cpp', 'faster_whisper', 'qwen3_asr') or qwen != (backend == 'qwen3_asr'):
+        raise ValueError('Lab model/backend mismatch')
     expected = settings.get('expected_speakers')
     if expected is not None and (type(expected) is not int or not 1 <= expected <= 20): raise ValueError('Expected speakers: integer 1–20')
     precision = settings.get('diarization_precision', cfg.get('diarization_precision', 'segments'))
@@ -71,11 +74,16 @@ def pipeline_config(body, context):
     if precision not in ('segments', 'words') or profile not in context.PERFORMANCE_PROFILES or device not in context.DIARIZATION_DEVICES:
         raise ValueError('Invalid pipeline precision/profile/device')
     language = settings.get('language') or None
+    diarizer = settings.get('diarization_model', 'community-1')
+    glossary = settings.get('glossary', cfg.get('glossary', ''))
+    from backend.diarizers import validate
+    validate(diarizer,expected)
+    if not isinstance(glossary,str) or len(glossary)>10000: raise ValueError('Invalid glossary')
     if language and (not isinstance(language, str) or len(language) > 10): raise ValueError('Invalid language')
     return {'model': model, 'transcription_backend': backend, 'language': language, 'diarize': True,
-            'expected_speakers': expected, 'diarization_model': 'community-1', 'diarization_mode': 'conservative',
+            'expected_speakers': expected, 'diarization_model': diarizer, 'diarization_mode': 'conservative',
             'diarization_start': 'auto', 'diarization_device': device, 'performance_profile': profile,
-            'diarization_precision': precision, 'glossary': cfg.get('glossary', '')}
+            'diarization_precision': precision, 'glossary': glossary}
 
 
 def prepare_run(body, context):
@@ -98,6 +106,8 @@ def prepare_run(body, context):
     from dataclasses import asdict
     config = asdict(RefinementConfig(**params))
     variants = body.get('variants', ['baseline'])
+    if pipeline_config(body,context)['diarization_model']=='nemotron-3' and any(v in ('acoustic','acoustic_laya','acoustic_gliner') for v in variants):
+        raise ValueError('Acoustic refiner non disponibile per Nemotron 3; selezionare baseline o Laya temporale')
     if not isinstance(variants, list) or not variants or any(v not in VARIANTS for v in variants): raise ValueError('Unknown/empty pipeline configuration')
     # Baseline always first, before any experimental inference or modification.
     variants = ['baseline'] + [v for v in VARIANTS if v != 'baseline' and v in variants]
@@ -132,7 +142,15 @@ def sample_tree(pid):
         return None, {pid}
 
 
+def campaign_progress(job, **fields):
+    if job['id'].startswith('campaign-'):
+        from backend.lab_campaign import update_progress
+        update_progress(LAB_DIR,job['id'][9:],**fields)
+
+
 def supervise(spec, directory, context, job):
+    if job.get('cancel_requested'): raise RuntimeError('Benchmark canceled')
+    if time.monotonic()>=spec.get('deadline',float('inf')) or time.time()>=spec.get('wall_deadline',float('inf')): raise TimeoutError('Benchmark budget exhausted before worker launch')
     output = directory/'result.json'
     atomic_json(directory/'request.json', spec)
     token = os.environ.get('HF_TOKEN') or context.load_config().get('hf_token', '')
@@ -140,21 +158,36 @@ def supervise(spec, directory, context, job):
            'HF_HUB_OFFLINE': '1', 'TRANSFORMERS_OFFLINE': '1', 'OMP_NUM_THREADS': str(spec.get('resources',{}).get('threads',2)), 'MKL_NUM_THREADS': str(spec.get('resources',{}).get('threads',2))}
     proc = None
     started, peak, sampled = time.monotonic(), 0, False
-    children = set()
+    children = set(); last_progress=0.
+    from backend.diarization_resources import MemoryWatch,ResourceError
+    watch=MemoryWatch(spec['resources']) if spec.get('resources',{}).get('tree_watchdog') else None
+    if watch:watch.require_monitor()
     try:
         with (directory/'worker.log').open('w') as log:
-            proc = subprocess.Popen([sys.executable, '-m', 'backend.lab_worker', '--input', str(directory/'request.json'), '--output', str(output)],
+            from backend.lab_models import semantic_python
+            interpreter,module=(semantic_python(),'backend.lab_permutation') if spec.get('operation')=='permutations' else (sys.executable,'backend.lab_worker')
+            proc = subprocess.Popen([interpreter, '-m', module, '--input', str(directory/'request.json'), '--output', str(output)],
                                     cwd=ROOT, env=env, stdout=log, stderr=log, start_new_session=(os.name == 'posix'))
             context.job_processes[job['id']] = proc
+            campaign_progress(job,worker_status='running')
             while proc.poll() is None:
-                memory, descendants = sample_tree(proc.pid)
+                if watch:
+                    sample=watch.observe(proc.pid);memory=sample['rss_bytes'];descendants=set(sample['pids'])
+                else:memory, descendants = sample_tree(proc.pid)
                 children = descendants
                 if memory is not None:
                     sampled = True
                     peak = max(peak, memory)
+                if job['id'].startswith('campaign-') and time.monotonic()-last_progress>=1:
+                    campaign_progress(job,worker_status='running',worker_rss_bytes=memory)
+                    if watch:campaign_progress(job,worker_footprint_bytes=sample['footprint_bytes'],**watch.summary())
+                    last_progress=time.monotonic()
                 if spec.get('run_id') and read_record(spec['run_id']).get('cancel_requested'): job['cancel_requested']=True
+                if job['id'].startswith('campaign-'):
+                    from backend.lab_campaign import read as read_campaign
+                    if read_campaign(LAB_DIR,job['id'][9:]).get('cancel_requested'): job['cancel_requested']=True
                 if job.get('cancel_requested'): raise RuntimeError('Benchmark canceled')
-                if time.monotonic() >= spec.get('deadline', started+1800): raise TimeoutError('Total benchmark budget reached; completed cases preserved')
+                if time.monotonic() >= spec.get('deadline', started+1800) or time.time()>=spec.get('wall_deadline',float('inf')): raise TimeoutError('Total benchmark budget reached; completed cases preserved')
                 # RSS budget leaves room for OS/user apps; GPU/driver allocations not fully covered.
                 if memory is not None and memory > spec.get('resources',{}).get('rss_gib',8)*1024**3: raise RuntimeError('Benchmark RSS memory budget exceeded')
                 from backend.lab_download import DiskBudget
@@ -163,13 +196,24 @@ def supervise(spec, directory, context, job):
             if job.get('cancel_requested'): raise RuntimeError('Benchmark canceled')
             if not output.exists(): raise RuntimeError('Lab worker failed; see worker.log')
             result = json.loads(output.read_text())
+            if result.get('resource_error'):
+                details=result['resource_error'];raise ResourceError(details['reason'],details)
             if proc.returncode or result['status'] == 'error': raise RuntimeError(result.get('error') or 'Lab worker failed')
             result['performance']['wall_seconds_including_scoring'] = time.monotonic()-started
             if sampled:
-                result['performance'].update(peak_ram_bytes=max(peak,result['performance']['peak_ram_bytes']) if spec.get('snapshot') else peak,
+                result['performance'].update(peak_ram_bytes=max(peak,result['performance']['peak_ram_bytes']) if spec.get('snapshot') or spec.get('shared_turns') else peak,
                                              ram_method='max_preparation_and_sampled_replay_tree_rss' if spec.get('snapshot') else 'sampled_process_tree_rss_250ms')
+            if watch:
+                summary=watch.summary()
+                for key in ('peak_ram_bytes','peak_footprint_bytes'):
+                    values=[v for v in (summary[key],result['performance'].get(key)) if v is not None]
+                    summary[key]=max(values) if values else None
+                result['performance'].update(summary)
             atomic_json(output, result)
             return result
+    except ResourceError as exc:
+        atomic_json(directory/'resource_error.json',{'reason':exc.reason,**exc.details})
+        raise
     finally:
         if proc is not None and proc.poll() is None:
             context._terminate_process(proc)
@@ -178,6 +222,7 @@ def supervise(spec, directory, context, job):
                 context._terminate_process(proc, force=True)
                 proc.wait(timeout=3)
         context.job_processes.pop(job['id'], None)
+        campaign_progress(job,worker_status='idle',worker_rss_bytes=None,worker_footprint_bytes=None)
         # Normally the worker's SIGTERM handler cleans its separate ASR sessions.
         # Kill only still-existing descendants captured while worker was alive.
         if proc is not None and children:
@@ -188,24 +233,26 @@ def supervise(spec, directory, context, job):
                 except (ProcessLookupError, PermissionError): pass
 
 
-def execute_run(run_id, context):
+def execute_run(run_id, context, external_job=None, external_deadline=None):
     directory = path_for(run_id)
     if read_record(run_id)['status'] != 'queued': return
     job_id = 'lab-'+run_id
-    context.jobs[job_id] = {'id': job_id, 'segments': [], 'status': 'queued', 'cancel_requested': False}
+    context.jobs[job_id] = external_job if external_job is not None else {'id': job_id, 'segments': [], 'status': 'queued', 'cancel_requested': False}
     job = context.jobs[job_id]
-    @context.heavy_job
     def execute(_job_id):
         record = read_record(run_id)
         record['status'] = 'running'
         atomic_json(directory/'record.json', record)
-        deadline = time.monotonic()+record.get('budget_seconds',1800)
+        started=time.monotonic()
+        deadline = min(started+record.get('budget_seconds',1800), external_deadline or float('inf'))
         record['preparations'] = []
-        from backend.lab_suite import snapshot_key, read_snapshot, seal_snapshot
+        from backend.lab_suite import snapshot_key, asr_key, read_snapshot, seal_snapshot
         from backend.lab_metrics import aggregate, divergences
         from backend.lab_download import DiskBudget
-        implementation = {name:digest_file(ROOT/name) for name in ('backend/engine.py','backend/asr_worker.py','backend/main.py','backend/quality.py','backend/refinement.py')}
+        implementation = {name:digest_file(ROOT/name) for name in ('backend/engine.py','backend/asr_worker.py','backend/qwen_worker.py','backend/main.py','backend/quality.py','backend/refinement.py','backend/lab_worker.py','backend/lab_suite.py','backend/lab_asr_worker.py')}
         implementation['packages'] = record['version']['packages']
+        if record.get('asr_identity'): implementation['asr_identity']=record['asr_identity']
+        if record.get('shared_turns'): implementation['shared_turns']=record['shared_turns']
         from huggingface_hub.constants import HF_HUB_CACHE
         cache=Path(HF_HUB_CACHE)
         implementation['model_revisions']={str(p.relative_to(cache)):p.read_text().strip() for pattern in ('models--pyannote--*/refs/*','models--*whisper*/refs/*') for p in cache.glob(pattern) if p.is_file()}
@@ -224,11 +271,19 @@ def execute_run(run_id, context):
                     if dataset.get('language') in ('it','en') and not pipeline.get('language'): pipeline['language']=dataset['language']
                     spec = {'root':str(LAB_DIR),'dataset_id':dataset['id'],'parameters':record['parameters'],
                             'pipeline':pipeline,'resources':record.get('resources',{'threads':2,'rss_gib':8}),'deadline':deadline,'run_id':run_id}
+                    if record.get('shared_turns'):
+                        spec['shared_turns']=record['shared_turns'][dataset['id']]
+                        spec['fixed_attribution_mapping']=record.get('fixed_attribution_mappings',{}).get(dataset['id'])
+                        spec['prepare_acoustic']=record.get('prepare_acoustic',False)
                     if time.monotonic()>=deadline: raise TimeoutError('Total benchmark budget reached')
                     DiskBudget(LAB_DIR).reserve(int(dataset['duration']*32000*6)+2_000_000)
                     prepared = None
                     if record.get('mode','complete')=='frozen':
-                        key=snapshot_key(dataset,pipeline,record['parameters'],spec['resources'],implementation)
+                        key=snapshot_key(dataset,pipeline,record['parameters'],spec['resources'],
+                                         {**implementation,'prepare_acoustic':spec['prepare_acoustic']} if record.get('shared_turns') else implementation)
+                        origin_key=asr_key(dataset,pipeline,spec['resources'],implementation)
+                        origin_folder=LAB_DIR/'asr-origins'/origin_key
+                        origin_path=origin_folder/'snapshot.json'
                         if record.get('snapshot_key') and record['snapshot_key']!=key: raise ValueError('Snapshot config changed; new preparation required')
                         folder=LAB_DIR/'snapshots'/key
                         snapshot=folder/'snapshot.json'
@@ -238,19 +293,32 @@ def execute_run(run_id, context):
                         else:
                             folder.mkdir(parents=True,exist_ok=True)
                             job['message']='Preparation · '+dataset['title']
-                            prepared=supervise({**spec,'variant':'baseline','prepare_snapshot':True},folder,context,job)
+                            campaign_progress(job,activity='Preparazione ASR / diarizzazione / acustica',clip=dataset['title'],variant='baseline')
+                            reusable={}
+                            if origin_path.exists():
+                                read_snapshot(origin_path,origin_key)
+                                reusable={'asr_origin':str(origin_path),'asr_key':origin_key}
+                            prepared=supervise({**spec,**reusable,'variant':'baseline','prepare_snapshot':True},folder,context,job)
+                            if not origin_path.exists() and prepared.get('asr_segments'):
+                                seal_snapshot(origin_folder,{'asr_segments':prepared['asr_segments'],
+                                              'original_asr_seconds':sum(prepared['pipeline_metrics'].get(k,0.) or 0. for k in ('conversion_seconds','transcription_seconds')),
+                                              'pipeline_metrics':prepared['pipeline_metrics'],
+                                              'original_asr_peak_ram_bytes':prepared['performance']['peak_ram_bytes'],
+                                              'pipeline':{k:pipeline.get(k) for k in ('model','language','glossary','performance_profile','transcription_backend')}},origin_key)
                             seal_snapshot(folder,prepared,key)
-                            record['preparations'].append({'dataset_id':dataset['id'],'key':key,'reused':False,'seconds':prepared['performance']['total_seconds']})
+                            record['preparations'].append({'dataset_id':dataset['id'],'key':key,'reused':False,'asr_reused':bool(reusable),'asr_key':origin_key,'seconds':prepared['performance']['total_seconds']})
                         spec.update(snapshot=str(snapshot),snapshot_key=key)
                     baseline_metrics=None
                     for variant in record['variants']:
                         if time.monotonic()>=deadline: raise TimeoutError('Total benchmark budget reached')
                         job['message']=dataset['title']+' · '+VARIANTS[variant]
+                        campaign_progress(job,activity='Inferenza / scoring',clip=dataset['title'],variant=variant)
                         case_key = variant if len(record.get('datasets',[]))<=1 and record.get('repetitions',1)==1 else dataset['id']+'-'+str(repetition)+'-'+variant
                         case=directory/case_key; case.mkdir(exist_ok=True)
                         if prepared is not None and variant=='baseline':
                             result=prepared; atomic_json(case/'result.json',result)
-                        else: result=supervise({**spec,'variant':variant},case,context,job)
+                        else: result=supervise({**spec,'variant':variant,
+                                              'semantic_cache_scope':f'{run_id}:{case_key}' if record.get('mode')=='complete' else None},case,context,job)
                         summary={k:result[k] for k in ('status','metrics','performance','warnings')}
                         if baseline_metrics is None: baseline_metrics=result['metrics']
                         _,_,reference=load_dataset(LAB_DIR,dataset['id'])
@@ -262,19 +330,27 @@ def execute_run(run_id, context):
                             outcomes={name:sum(r['outcome']==name for r in outcomes) for name in ('correct_correction','wrong_correction','new_error','remaining_error','unscored')},
                             abstentions=len({d['segment_id'] for d in result['decisions']} - {d['segment_id'] for d in result['decisions'] if d.get('accepted',False)}),
                             delta={name:result['metrics'][name]-baseline_metrics[name] if result['metrics'][name] is not None and baseline_metrics[name] is not None else None for name in ('der','wer','wder')})
+                        summary['diagnostics']=result.get('diagnostics')
+                        summary['word_control']=result.get('word_control')
+                        summary['timestamp_diagnostics']=result.get('timestamp_diagnostics')
                         record['results'].append(summary)
                         record['aggregates']=group_results(record['results'])
                         atomic_json(directory/'record.json',record)
+                        from backend.lab_campaign import paired
+                        campaign_progress(job,cases_completed=sum(row['status']=='done' for row in record['results']),
+                                          paired_clips=len(paired(record['results'],record['variants'])[1]))
+                        if time.monotonic()>=deadline: raise TimeoutError('Total benchmark budget reached during scoring')
             record['status']='degraded' if any(r['status']!='done' for r in record['results']) else 'done'
         except BaseException as exc:
             if isinstance(exc,(KeyboardInterrupt,SystemExit)): job['cancel_requested']=True
             record.update(status='canceled' if job.get('cancel_requested') else 'partial' if isinstance(exc,TimeoutError) else 'error',error=str(exc)[:1000])
         finally:
-            record['budget_elapsed_seconds']=record.get('budget_seconds',1800)-(deadline-time.monotonic())
+            record['budget_elapsed_seconds']=time.monotonic()-started
             record['finished_at'] = datetime.now(timezone.utc).isoformat()
             atomic_json(directory/'record.json', record)
     try:
-        execute(job_id)
+        if external_job is not None: execute(job_id)
+        else: context.heavy_job(execute)(job_id)
         if job.get('stage') == 'canceled' and read_record(run_id)['status'] == 'queued':
             record = read_record(run_id); record['status'] = 'canceled'; atomic_json(directory/'record.json', record)
     finally:
@@ -290,21 +366,113 @@ def group_results(rows):
     return [{'variant':k[0],'language':k[1],'scenario':k[2],'split':k[3],'original':k[4],**aggregate(v)} for k,v in groups.items()]
 
 
+def comparison_view(record):
+    from backend.lab_campaign import paired
+    rows,ids=paired(record['results'],record['variants'])
+    return {'results':rows,'aggregates':group_results(rows),'paired_ids':ids,
+            'paired_slots':len(rows)//len(record['variants']) if record['variants'] else 0}
+
+
 def report_csv(record):
     import csv
     import io
-    buffer=io.StringIO(); fields=['run_id','mode','selection','config_json','provenance_json','dataset_id','variant','repetition','language','scenario','split','original','status','wer','der','wder','pyannote_der','reference_words','word_errors','aligned_correct_words','speaker_word_errors','total_seconds','refiner_seconds','rtf','peak_ram_bytes']
+    buffer=io.StringIO(); fields=['run_id','mode','selection','config_json','provenance_json','dataset_id','variant','repetition','language','scenario','split','original','status','wer','der','wder','pyannote_der','reference_words','word_errors','aligned_correct_words','speaker_word_errors','total_seconds','refiner_seconds','rtf','peak_ram_bytes','diagnostics_json','word_control_json','performance_json']
     writer=csv.DictWriter(buffer,fieldnames=fields); writer.writeheader()
     for row in record['results']:
         dataset=next((d for d in record.get('datasets',[record['dataset']]) if d['id']==row.get('dataset_id',record['dataset']['id'])),record['dataset'])
         values={**row,**row['metrics'],**row['performance'],'run_id':record['id'],'mode':record.get('mode','complete'),'selection':record.get('selection','complete'),
                 'config_json':json.dumps({k:record.get(k) for k in ('pipeline','parameters','resources','version','budget_seconds','selection_seed','selection_split','selection_interval','scoring_revision','evaluation_version')}),
-                'provenance_json':json.dumps(dataset)}
+                'provenance_json':json.dumps(dataset),'diagnostics_json':json.dumps(row.get('diagnostics')),
+                'word_control_json':json.dumps(row.get('word_control')),'performance_json':json.dumps(row['performance'])}
         writer.writerow({k:values.get(k) for k in fields})
     return buffer.getvalue()
 
 
 def register_lab_routes(app, context):
+    @app.get('/api/diarization/models')
+    def diarization_models():
+        from backend.diarizers import catalog
+        return catalog()
+    from backend import lab_campaign as campaign
+    for file in (LAB_DIR/'campaigns').glob('*/record.json'):
+        try:
+            record=json.loads(file.read_text())
+            if record['status'] in ('queued','running') and record.get('owner_pid'):
+                try: os.kill(record['owner_pid'],0)
+                except ProcessLookupError:
+                    record.update(status='interrupted',error='Campaign owner exited; completed phases preserved')
+                    campaign.save(LAB_DIR,record)
+        except (OSError,ValueError,KeyError): pass
+
+    @app.get('/api/lab/campaigns')
+    def campaigns():
+        return sorted([campaign.read(LAB_DIR,p.parent.name) for p in (LAB_DIR/'campaigns').glob('*/record.json')],key=lambda r:r['created_at'],reverse=True)
+
+    @app.post('/api/lab/campaigns')
+    def prepare_campaign(body:dict):
+        try: return campaign.prepare(LAB_DIR,body.get('name',campaign.NAME))
+        except (ValueError,KeyError,OSError) as exc: raise HTTPException(400,str(exc)) from exc
+
+    @app.get('/api/lab/campaigns/{campaign_id}')
+    def campaign_detail(campaign_id:str):
+        try: return campaign.read(LAB_DIR,campaign_id)
+        except (ValueError,OSError) as exc: raise HTTPException(404,str(exc)) from exc
+
+    @app.post('/api/lab/campaigns/{campaign_id}/prepare-long')
+    def prepare_continuous(campaign_id:str):
+        from backend.lab_followup import prepare_long
+        try:return prepare_long(LAB_DIR,campaign_id)
+        except (ValueError,OSError) as exc:raise HTTPException(409,str(exc)) from exc
+
+    @app.post('/api/lab/campaigns/{campaign_id}/start')
+    def start_campaign(campaign_id:str,background_tasks:BackgroundTasks):
+        from backend.lab_readiness import check
+        try:
+            ready=check(LAB_DIR,campaign_id,context)
+            if not ready['ready']: raise ValueError('; '.join(ready['errors']))
+            record=campaign.request_start(LAB_DIR,campaign_id)
+        except (ValueError,OSError) as exc: raise HTTPException(409,str(exc)) from exc
+        background_tasks.add_task(campaign.execute,LAB_DIR,campaign_id,context)
+        return record
+
+    @app.get('/api/lab/campaigns/{campaign_id}/readiness')
+    def campaign_readiness(campaign_id:str):
+        from backend.lab_readiness import check
+        try: return check(LAB_DIR,campaign_id,context)
+        except (ValueError,OSError) as exc: raise HTTPException(409,str(exc)) from exc
+
+    @app.get('/api/lab/campaigns/{campaign_id}/cases/{case_key}')
+    def campaign_case(campaign_id:str,case_key:str):
+        from backend.lab_diarization import case
+        try:
+            if campaign.read(LAB_DIR,campaign_id)['name']=='diarization-replay-audit-en':
+                from backend.lab_replay_audit import case as audit_case
+                return audit_case(LAB_DIR,campaign_id,case_key)
+            return case(LAB_DIR,campaign_id,case_key)
+        except (ValueError,OSError) as exc: raise HTTPException(404,str(exc)) from exc
+
+    @app.get('/api/lab/campaigns/{campaign_id}/sweeps/{key}')
+    def campaign_sweep(campaign_id:str,key:str):
+        try: return campaign.sweep(LAB_DIR,campaign_id,key)
+        except (ValueError,OSError) as exc: raise HTTPException(404,str(exc)) from exc
+
+    @app.post('/api/lab/campaigns/{campaign_id}/cancel')
+    def cancel_campaign(campaign_id:str):
+        try:
+            result=campaign.cancel(LAB_DIR,campaign_id)
+            job=context.jobs.get('campaign-'+campaign_id)
+            if job: job['cancel_requested']=True
+            return result
+        except (ValueError,OSError) as exc: raise HTTPException(404,str(exc)) from exc
+
+    @app.get('/api/lab/campaigns/{campaign_id}/export')
+    def campaign_export(campaign_id:str,format:str='json'):
+        try:
+            text=campaign.export(LAB_DIR,campaign_id,format)
+            return Response(text,media_type='application/json' if format=='json' else 'text/csv',
+                            headers={'Content-Disposition':f'attachment; filename=campaign-{campaign_id}.{format}'})
+        except (ValueError,OSError) as exc: raise HTTPException(400,str(exc)) from exc
+
     state=LAB_DIR/'preparation.json'
     if state.exists():
         try:
@@ -476,7 +644,7 @@ def register_lab_routes(app, context):
                 base_mapping = result.get('baseline_speaker_mapping', record['results'][0]['metrics'].get('speaker_mapping'))
                 result['divergences'] = divergences(reference, result['baseline_segments'], result['segments'], base_mapping, result['metrics'].get('speaker_mapping'))
                 details[variant] = result
-            return {**record, 'details': details}
+            return {**record, 'details': details, **({'comparison':comparison_view(record)} if record.get('campaign_id') else {})}
         except (ValueError, OSError) as exc: raise HTTPException(404, str(exc)) from exc
 
     @app.post('/api/lab/runs/{run_id}/cancel')

@@ -1,0 +1,24 @@
+{
+  "ready": true,
+  "errors": [],
+  "excluded_sources": {},
+  "models_loaded": false,
+  "downloads": false,
+  "asr_origins": 36,
+  "turn_sources": 24,
+  "resources": {
+    "threads": 2,
+    "rss_gib": 4,
+    "memory_limit_bytes": 4294967296,
+    "monitor_interval_seconds": 0.25,
+    "memory_scope": "worker_and_descendants",
+    "tree_watchdog": true,
+    "method": "summed_tree_rss_and_macos_physical_footprint",
+    "limitation": "Sampled watchdog, not allocation quota; shared pages may be counted conservatively"
+  },
+  "memory_monitor": {
+    "available": true,
+    "method": "summed_tree_rss_and_macos_physical_footprint",
+    "interval_seconds": 0.25
+  }
+}

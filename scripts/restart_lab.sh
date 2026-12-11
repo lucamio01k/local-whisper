@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$ROOT/scripts/lab_resources.sh"
 export MPLCONFIGDIR="${MPLCONFIGDIR:-$ROOT/lab-data/cache/mpl}"
 if [[ "$(git -C "$ROOT" branch --show-current)" != "benchmark-lab" ]]; then
   printf 'Lab richiede branch benchmark-lab. Nessun riavvio.\n' >&2
   exit 1
 fi
+# Refuse restart while application/CLI owns heavy gate or has queued work.
+"$ROOT/.venv/bin/python" "$ROOT/scripts/check_lab_idle.py"
 # Reuse installed optional local runtime/weights; explicit overrides preserved.
 if [[ -d "$ROOT/models_cache/lab/laya-multilingual" && -x "$ROOT/.venv-lab/bin/python" ]]; then
   export LOCAL_WHISPER_LAYA_PATH="${LOCAL_WHISPER_LAYA_PATH:-$ROOT/models_cache/lab/laya-multilingual}"

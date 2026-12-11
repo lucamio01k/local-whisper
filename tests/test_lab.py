@@ -308,8 +308,8 @@ class LabApiTests(unittest.TestCase):
         self.assertFalse(main.jobs); self.assertFalse(main.job_processes)
         fake=MagicMock(); fake.pid=999999; fake.poll.return_value=None
         folder=self.root/'timeout'; folder.mkdir()
-        with patch.object(lab.subprocess,'Popen',return_value=fake),patch.object(lab,'sample_tree',return_value=(1,{fake.pid})),patch.object(main,'_terminate_process') as terminate:
-            with self.assertRaises(TimeoutError): lab.supervise({'deadline':0},folder,main,{'id':'timeout'})
+        with patch.object(lab.subprocess,'Popen',return_value=fake),patch.object(lab,'sample_tree',return_value=(1,{fake.pid})),patch.object(main,'_terminate_process') as terminate,patch.object(lab.time,'monotonic',side_effect=[0.,0.,2.]):
+            with self.assertRaises(TimeoutError): lab.supervise({'deadline':1},folder,main,{'id':'timeout'})
             terminate.assert_called_once_with(fake)
         self.assertFalse(main.job_processes)
 

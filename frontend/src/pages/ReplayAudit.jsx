@@ -1,0 +1,47 @@
+import { useState } from 'react'
+import { reviewRequest } from '../api'
+import { AudioWindow } from './LabCharts'
+
+const pct=v=>v==null?'—':`${(v*100).toFixed(2)}%`
+const field='bg-gray-900 rounded p-2 text-sm'
+const name={turbo:'Turbo',v3:'Large-v3',qwen:'Qwen',segments:'Per segmento',words:'Per parola','community-1':'Community-1 CPU','nemotron-3':'Nemotron Metal'}
+export default function ReplayAudit({campaign}) {
+  const [split,setSplit]=useState('evaluation'),[channel,setChannel]=useState('all'),[asr,setAsr]=useState('all'),[model,setModel]=useState('all'),[precision,setPrecision]=useState('all'),[scope,setScope]=useState('all_asr'),[detail,setDetail]=useState(null),[error,setError]=useState('')
+  const comparison=campaign.audit_comparison||{},match=v=>v.split===split&&v.channel===channel
+  const rows=(comparison.matrix||[]).filter(v=>match(v)&&(asr==='all'||v.asr_id===asr)&&(model==='all'||v.diarizer===model)&&(precision==='all'||v.precision===precision))
+  const probes=(comparison.probes||[]).filter(v=>match(v)&&(model==='all'||v.diarizer===model))
+  const native=(comparison.native||[]).filter(v=>match(v)&&(model==='all'||v.diarizer===model))
+  const label=(text,value,change,options)=><label className="text-sm">{text}<select className={field} value={value} onChange={e=>change(e.target.value)}>{options.map(([id,title])=><option key={id} value={id}>{title}</option>)}</select></label>
+  async function open(key) {try{setDetail(await reviewRequest(`/lab/campaigns/${campaign.id}/cases/${key}`));setError('')}catch(e){setError(e.message)}}
+  function rowCase(v) {return campaign.assignment_results.find(r=>r.asr_id===v.asr_id&&r.diarizer===v.diarizer&&r.precision===v.precision&&campaign.datasets.some(d=>d.id===r.dataset_id&&d.split===split&&(channel==='all'||d.channel===channel)))?.case_key}
+  const worker=campaign.worker_performance||[],peak=k=>worker.length?Math.max(...worker.map(v=>v.performance[k]||0))/1024**3:null
+  return <section className="space-y-4 border border-white/10 p-4 rounded" aria-label="Audit replay diarizzazione">
+    <h3 className="font-semibold">Tre ASR · due diarizzatori · segmento e parola</h3>
+    <p className="text-xs text-gray-400">{['queued','running'].includes(campaign.status)?'Risultati provvisori. ':''}Solo replay: nessun modello caricato. Costi originari restano storici. AMI già esaminato e incluso nell’addestramento dichiarato; canali correlati. Nessuna promozione automatica.</p>
+    <div className="flex flex-wrap gap-2">
+      {label('Partizione',split,setSplit,[['evaluation','Valutazione'],['calibration','Calibrazione']])}
+      {label('Microfono',channel,setChannel,[['all','Entrambi'],['Mix-Headset','Headset'],['Array1-01','Array']])}
+      {label('ASR',asr,setAsr,[['all','Tutti'],...['turbo','v3','qwen'].map(v=>[v,name[v]])])}
+      {label('Diarizzatore',model,setModel,[['all','Entrambi'],...['community-1','nemotron-3'].map(v=>[v,name[v]])])}
+      {label('Assegnazione',precision,setPrecision,[['all','Entrambe'],['segments','Per segmento'],['words','Per parola']])}
+      {label('Denominatore comune',scope,setScope,[['all_asr','Tutti tre ASR'],['common','Stesso ASR']])}
+    </div>
+    <h4>Errori speaker sulle stesse parole</h4>
+    <p className="text-xs text-gray-400">Intersezione fra tutte configurazioni selezionate dal protocollo, prima dei filtri di visualizzazione. Valori assenti restano assenti.</p>
+    {rows.map(v=><button key={[v.asr_id,v.diarizer,v.precision].join('-')} className="block w-full text-left text-sm" onClick={()=>{const key=rowCase(v);if(key)void open(key)}}>{name[v.asr_id]} / {name[v.diarizer]} / {name[v.precision]} · {pct(v[scope+'_wder'])} · {v[scope+'_errors']}/{v[scope+'_words']}{v[scope+'_wder']!=null&&<span className="block h-2 bg-brand-400 rounded" style={{width:`${100*Math.min(1,v[scope+'_wder'])}%`}}/>}</button>)}
+    <div className="overflow-auto"><table className="text-xs w-full"><thead><tr>{['Configurazione','Clip abbinati ASR / tutti','WER','WDER proprio','Comune con tempi / copertura gold','Dirette / ereditate / fallback','Correzioni / nuovi errori','Replay s'].map(v=><th key={v}>{v}</th>)}</tr></thead><tbody>{rows.map(v=><tr key={[v.asr_id,v.diarizer,v.precision].join('-')}><td>{name[v.asr_id]} · {name[v.diarizer]} · {name[v.precision]}</td><td>{v.paired_clips} / {v.all_asr_paired_clips}</td><td>{pct(v.wer)}</td><td>{pct(v.wder)} · {v.speaker_word_errors}/{v.aligned_correct_words}</td><td>{pct(v[(scope==='all_asr'?'all_asr_timed':'timed')+'_wder'])} · {v[(scope==='all_asr'?'all_asr_timed':'timed')+'_errors']}/{v[(scope==='all_asr'?'all_asr_timed':'timed')+'_words']} · {pct(v.reference_words?v[(scope==='all_asr'?'all_asr_timed':'timed')+'_words']/v.reference_words:null)}</td><td>{Object.values(v.assignment_counts).join(' / ')}</td><td>{v.outcomes.correct_corrections} / {v.outcomes.new_errors}</td><td>{v.total_seconds?.toFixed(3)??'—'}</td></tr>)}</tbody></table></div>
+    <h4>DER nativo salvato · distinto dai segmenti attribuiti</h4>
+    <div className="overflow-auto"><table className="text-xs w-full"><thead><tr>{['Diarizzatore','DER turni 250ms / zero','DER parole 250ms / zero','Confusione / perso / falsi allarmi s'].map(v=><th key={v}>{v}</th>)}</tr></thead><tbody>{native.map(v=><tr key={v.diarizer}><td>{name[v.diarizer]} · {v.clips} clip</td><td>{pct(v.metrics.transcript_025?.der)} / {pct(v.metrics.transcript_0?.der)}</td><td>{pct(v.metrics.words_025?.der)} / {pct(v.metrics.words_0?.der)}</td><td>{['confusion_seconds','missed_seconds','false_alarm_seconds'].map(k=>v.metrics.transcript_025?.[k]?.toFixed(2)??'—').join(' / ')}</td></tr>)}</tbody></table></div>
+    <h4>Controllo diagnostico con tempi umani</h4><p className="text-xs text-amber-200">Input contiene parole e tempi umani, senza speaker gold. Non configurazione di produzione né limite teorico garantito. Non sottrarre questi errori da quelli ASR.</p>
+    {probes.map(v=><div key={v.diarizer} className="text-sm"><button onClick={()=>{const row=campaign.probe_results.find(r=>r.diarizer===v.diarizer&&campaign.datasets.some(d=>d.id===r.dataset_id&&d.split===split&&(channel==='all'||d.channel===channel)));if(row)void open(row.case_key)}}>{name[v.diarizer]} · {pct(v.wder)} · {v.errors}/{v.words} parole · copertura {pct(v.coverage)} · senza assegnazione {v.unassigned_words} · {v.clips} clip</button><p className="text-xs">Overlap {v.diagnostics.overlap.errors}/{v.diagnostics.overlap.words} · parlato singolo {v.diagnostics.single_speaker.errors}/{v.diagnostics.single_speaker.words}</p></div>)}
+    <details><summary>Diagnostica overlap, confini e interventi ≤1 secondo</summary><p className="text-xs">Overlap e confini da intervalli parola gold; durata interventi da turni reference. Categorie usate esclusivamente nello scoring.</p><pre className="text-xs whitespace-pre-wrap break-words">{JSON.stringify(rows.map(v=>({asr:v.asr_id,diarizer:v.diarizer,precision:v.precision,diagnostics:v.diagnostics})),null,2)}</pre></details>
+    <h4>Indicazioni esplorative</h4>{(comparison.recommendations||[]).map(v=><p key={v.asr_id} className="text-sm">{name[v.asr_id]}: {v.recommendation==='words'?'Per parola':v.recommendation==='segments'?'Per segmento':'Evidenza insufficiente o diarizzatori discordi'}</p>)}
+    <h4>Casi migliori e peggiori · variazione errori parola − segmento</h4>
+    {(comparison.best_worst||[]).filter(v=>v.split===split&&(asr==='all'||v.asr_id===asr)).map(v=><div key={v.asr_id} className="text-sm"><p>{name[v.asr_id]}</p>{['best','worst'].map(kind=><div key={kind}>{kind==='best'?'Migliori':'Peggiori'}: {v[kind].filter(c=>(model==='all'||c.diarizer===model)&&campaign.datasets.some(d=>d.id===c.dataset_id&&(channel==='all'||d.channel===channel))).map(c=><button key={c.word_case} className="text-brand-300 m-1" onClick={()=>void open(c.word_case)}>{campaign.datasets.find(d=>d.id===c.dataset_id)?.title} / {name[c.diarizer]} · {c.delta_errors>0?'+':''}{c.delta_errors}/{c.words}</button>)}</div>)}</div>)}
+    <p className="text-xs text-gray-400">Worker scoring {worker.length} · picchi RSS / footprint {peak('peak_ram_bytes')?.toFixed(3)??'—'} / {peak('peak_footprint_bytes')?.toFixed(3)??'—'} GiB · limite 4 GiB, 2 thread. Watchdog campionato, intervallo obiettivo 250 ms.</p>
+    <details><summary>Costi originali e replay separati</summary><pre className="text-xs whitespace-pre-wrap break-words">{JSON.stringify({scoring_workers:worker,original_turn_sources:campaign.turn_sources,original_asr_sources:campaign.asr_sources},null,2)}</pre></details>
+    {!!campaign.exclusions?.length&&<details><summary>Fonti o casi esclusi ({campaign.exclusions.length})</summary><pre className="text-xs whitespace-pre-wrap break-words">{JSON.stringify(campaign.exclusions,null,2)}</pre></details>}
+    {error&&<p role="alert">{error}</p>}
+    {detail&&<div className="space-y-3 border-t border-white/10 pt-4"><h4>Dettaglio ascoltabile · {detail.case_key}</h4><AudioWindow datasetId={detail.dataset_id}/><p className="text-sm">Reference: {detail.reference?.text}</p><p className="text-sm">Testo originale: {(detail.source||detail.probe_input||[]).map(s=>s.text).join(' ')}</p><p className="text-sm">Risultato: {detail.segments?.map(s=>`${s.speaker||'UNKNOWN'}: ${s.text}`).join(' ')}</p><details><summary>Parole, turni, tempi e motivi fallback</summary><pre className="text-xs whitespace-pre-wrap break-words">{JSON.stringify(detail,null,2)}</pre></details></div>}
+  </section>
+}

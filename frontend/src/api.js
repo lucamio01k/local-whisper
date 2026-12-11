@@ -208,9 +208,18 @@ export async function rediarizeJob(jobId, expectedSpeakers, options = {}) {
 }
 
 export async function fetchHistory() {
-  const r = await fetch(`${BASE}/history`)
-  if (!r.ok) throw new Error('Errore caricamento storia')
-  return r.json()
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 15000)
+  try {
+    const r = await fetch(`${BASE}/history`, { signal: controller.signal })
+    if (!r.ok) throw new Error('Errore caricamento archivio')
+    return await r.json()
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error('Archivio non risponde. Riprova tra qualche secondo.')
+    throw error
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 export function exportUrl(jobId, fmt, variant = 'speakers') {

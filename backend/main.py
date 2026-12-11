@@ -64,10 +64,7 @@ UPLOAD_DIR = BASE_DIR / "uploads"
 CONFIG_FILE = BASE_DIR / "config.json"
 MAX_UPLOAD_BYTES = 4 * 1024 * 1024 * 1024  # 4 GB
 UPLOAD_CHUNK_BYTES = 1024 * 1024
-DIARIZATION_MODELS = {
-    "community-1": "pyannote/speaker-diarization-community-1",
-    "3.1": "pyannote/speaker-diarization-3.1",
-}
+from backend.diarizers import MODELS as DIARIZATION_MODELS
 DEFAULT_DIARIZATION_MODEL = "community-1"
 DEFAULT_DIARIZATION_MODE = "conservative"
 DEFAULT_DIARIZATION_START = "auto"
@@ -508,6 +505,8 @@ def _save_job_locked(job_id):
         "diarization_mode": job.get("diarization_mode"),
         "diarization_start": job.get("diarization_start", DEFAULT_DIARIZATION_START),
         "diarization_device": job.get("diarization_device", DEFAULT_DIARIZATION_DEVICE),
+        "diarization_actual_device": job.get("diarization_actual_device"),
+        "diarization_actual_model": job.get("diarization_actual_model"),
         "performance_profile": job.get("performance_profile", DEFAULT_PERFORMANCE_PROFILE),
         "transcription_options": job.get("transcription_options", {}),
         "metrics": job.get("metrics", {}),
@@ -545,9 +544,36 @@ def _save_job_locked(job_id):
         job['persistence_warning'] = 'Revisione salvata; copia compatibilità non aggiornata: ' + str(exc)
 
 
+_JOB_DISK_CACHE = {}
+
+
+def _job_disk_signature(job_id):
+    directory = _job_dir(job_id)
+    stamps = [str(directory)]
+    for path in (directory, *(directory / name for name in (
+            'meta.json', 'HEAD.json', 'transcript.json', 'diarized.json', 'diarization_request.json'))):
+        try:
+            stat = path.stat()
+            stamps.append((stat.st_mtime_ns, stat.st_size, stat.st_ino))
+        except FileNotFoundError:
+            stamps.append(None)
+    return tuple(stamps)
+
+
 def _load_job_from_disk(job_id: str) -> bool:
     with LOCK:
-        return _load_job_locked(job_id)
+        if job_id in jobs and _is_job_active(jobs[job_id]):
+            return True
+        signature = _job_disk_signature(job_id)
+        cached = _JOB_DISK_CACHE.get(job_id)
+        if cached and cached[0] == signature and cached[1] is jobs.get(job_id):
+            return True
+        loaded = _load_job_locked(job_id)
+        if loaded:
+            _JOB_DISK_CACHE[job_id] = (signature, jobs[job_id])
+        else:
+            _JOB_DISK_CACHE.pop(job_id, None)
+        return loaded
 
 
 def _load_job_locked(job_id: str) -> bool:
@@ -611,6 +637,8 @@ def _load_job_locked(job_id: str) -> bool:
             "diarization_mode": meta.get("diarization_mode", DEFAULT_DIARIZATION_MODE),
             "diarization_start": meta.get("diarization_start"),
             "diarization_device": meta.get("diarization_device", DEFAULT_DIARIZATION_DEVICE),
+            "diarization_actual_device": meta.get("diarization_actual_device"),
+            "diarization_actual_model": meta.get("diarization_actual_model"),
             "performance_profile": meta.get("performance_profile"),
         "transcription_options": meta.get("transcription_options", {}),
         "metrics": meta.get("metrics", {}),
@@ -683,7 +711,7 @@ def heavy_job(function):
                 return
             # API and standalone Lab CLI share same process gate. Isolated ASR/
             # diarization children already run under parent supervisor ownership.
-            if os.environ.get('LOCAL_WHISPER_LAB_WORKER') != '1' or job_id.startswith('lab-'):
+            if os.environ.get('LOCAL_WHISPER_LAB_WORKER') != '1' or job_id.startswith(('lab-', 'campaign-')):
                 from backend.lab_sources import heavy_gate
                 from backend.lab import LAB_DIR
                 with heavy_gate(LAB_DIR, job, job_id) as acquired:
@@ -792,7 +820,14 @@ def _run_diarization_worker(
     }, ensure_ascii=False))
     result_path.unlink(missing_ok=True)
 
+    from backend.diarization_resources import MemoryWatch,ResourceError,policy,INTERVAL
+    resources=policy(diarization_model) if diarization_model=='nemotron-3' else None
+    watch=MemoryWatch(resources) if resources else None
+    if watch:watch.require_monitor()
     env = {**os.environ, "HF_TOKEN": hf_token, "TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD": "1"}
+    if resources:
+        for name in ('LOCAL_WHISPER_LAB_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS','VECLIB_MAXIMUM_THREADS'):
+            env[name]=str(resources['threads'])
     cmd = [
         sys.executable,
         "-m",
@@ -817,6 +852,9 @@ def _run_diarization_worker(
         paused_process = False
         try:
             while proc.poll() is None:
+                if watch:
+                    watch.observe(proc.pid)
+                    job.setdefault('metrics',{}).update(watch.summary())
                 if job.get("cancel_requested"):
                     job["message"] = "Annullamento diarizzazione…"
                     if paused_process and os.name == "posix":
@@ -854,7 +892,7 @@ def _run_diarization_worker(
                         except (OSError, ValueError, KeyError, TypeError):
                             pass  # Progress reporting must not abort inference.
 
-                time.sleep(0.5)
+                time.sleep(INTERVAL if watch else 0.5)
 
             if paused_process and os.name == "posix":
                 _signal_process(proc, signal.SIGCONT)
@@ -864,6 +902,8 @@ def _run_diarization_worker(
                 raise RuntimeError(err.strip())
 
             result = json.loads(result_path.read_text())
+            if result.get('resource_error'):
+                details=result['resource_error'];raise ResourceError(details['reason'],details)
             if not result.get("ok"):
                 detail = result.get("error") or _tail_text(stderr_path) or "Diarizzazione fallita"
                 raise RuntimeError(detail)
@@ -879,7 +919,12 @@ def _run_diarization_worker(
             })
             job["diarization_actual_device"] = result.get("turns", {}).get("device")
             job["diarization_actual_model"] = result.get("turns", {}).get("model")
+            if watch:job.setdefault('metrics',{}).update(watch.summary(),memory_verified_scope='current_worker_only; cached inference not certified')
             return result["segments"]
+        except ResourceError as exc:
+            job.setdefault('metrics',{}).update(exc.details,memory_stop_reason=exc.reason)
+            atomic_json(d/'diarization_resource_error.json',{'reason':exc.reason,**exc.details})
+            raise
         finally:
             if proc.poll() is None:
                 if paused_process and os.name == 'posix':
@@ -1104,6 +1149,7 @@ def _run_whisper_cpp(
                         "text": text,
                         "words": cpp_words(seg, use_dtw),
                         "speaker": None,
+                        **({'native_backend_segment': seg} if os.environ.get('LOCAL_WHISPER_LAB_WORKER') == '1' else {}),
                     })
 
             result = data.get("result") or {}
@@ -1380,7 +1426,7 @@ def _run_transcription(
 
         final_segments = raw_segments
 
-        if diarize and hf_token and diarization_start == "auto":
+        if diarize and (hf_token or diarization_model=='nemotron-3') and diarization_start == "auto":
             job["pausable"] = True
             job["cancelable"] = True
             progress("diarizing", 83, "Preparazione diarizzazione…")
@@ -1819,7 +1865,14 @@ async def create_transcription_job(
     if transcription_backend == "qwen3_asr" and not _qwen_downloaded():
         raise HTTPException(400, "Scarica Qwen3-ASR e allineatore prima della trascrizione")
     diarize = bool(diarize and diarization_start != "off")
-    if diarize and not hf_token:
+    from backend.diarizers import validate as validate_diarizer
+    try:
+        if diarize:
+            validate_diarizer(diarization_model,expected_speakers,min_speakers,max_speakers)
+            from backend.diarizers import ensure_ready
+            ensure_ready(diarization_model)
+    except ValueError as exc: raise HTTPException(400,str(exc)) from exc
+    if diarize and not hf_token and diarization_model!='nemotron-3':
         raise HTTPException(400, "Token HuggingFace necessario per la diarizzazione: configurarlo nelle Impostazioni")
     if not diarize:
         diarization_precision = "segments"
@@ -2071,7 +2124,7 @@ def _resume_qwen_job_locked(job_id: str, background_tasks: BackgroundTasks):
         raise HTTPException(409, 'Modelli Qwen non disponibili')
     cfg = load_config()
     diarize = bool(job.get('request_diarize') and job.get('diarization_start') != 'off')
-    if diarize and not cfg.get('hf_token'):
+    if diarize and not cfg.get('hf_token') and job.get('diarization_model')!='nemotron-3':
         raise HTTPException(400, 'Token HuggingFace necessario per diarizzazione')
     audio = _find_audio_file(job_id)
     job.update(status='queued', stage='queued', progress=0, error=None,
@@ -2214,7 +2267,13 @@ def rediarize_job(
         raise HTTPException(400, "Modello diarizzazione non valido")
     if diarization_mode not in ("balanced", "conservative"):
         raise HTTPException(400, "Modalità diarizzazione non valida")
-    if not hf_token:
+    from backend.diarizers import validate as validate_diarizer
+    try:
+        validate_diarizer(diarization_model,expected_speakers,minimum,maximum)
+        from backend.diarizers import ensure_ready
+        ensure_ready(diarization_model)
+    except ValueError as exc: raise HTTPException(400,str(exc)) from exc
+    if not hf_token and diarization_model!='nemotron-3':
         raise HTTPException(400, "Token HuggingFace non configurato")
 
     audio_path = _find_audio_file(job_id)
@@ -2358,6 +2417,7 @@ def delete_job(job_id: str):
     if d.exists():
         shutil.rmtree(d)
     jobs.pop(job_id, None)
+    _JOB_DISK_CACHE.pop(job_id, None)
     return {"ok": True}
 
 

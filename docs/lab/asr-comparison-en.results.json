@@ -1,0 +1,2166 @@
+{
+  "campaign_id": "7af096132cd84c6d97415cdf5e8a403f",
+  "status": "done",
+  "elapsed_seconds": 584.5493946669158,
+  "retry": {
+    "prior_campaign_id": "cc48ac8675df45459adada929a69d5f2",
+    "prior_elapsed_seconds": 343.2020637090318,
+    "reason": "Native point anchors and verified hyphen token conversion; unknown masked text remains unavailable",
+    "global_authorized_seconds": 7200
+  },
+  "locked": {
+    "asr_id": "qwen",
+    "reason": "Lowest calibration WER; ties: valid timing coverage, then cost",
+    "calibration": [
+      {
+        "asr_id": "qwen",
+        "wer": 0.21983914209115282,
+        "timestamp_coverage": 0.6855439642324889,
+        "total_seconds": 101.00894875242375
+      },
+      {
+        "asr_id": "turbo",
+        "wer": 0.28418230563002683,
+        "timestamp_coverage": 0.9199395770392749,
+        "total_seconds": 65.0660167930182
+      },
+      {
+        "asr_id": "v3",
+        "wer": 0.3967828418230563,
+        "timestamp_coverage": 0.9151785714285714,
+        "total_seconds": 104.50437424937263
+      }
+    ],
+    "parameters": {},
+    "finalist": null,
+    "sweeps": [],
+    "production_default_unchanged": true
+  },
+  "asr_audit": {
+    "status": "unavailable",
+    "reason": "All six evaluation clips need genuine consistent word control; no Laya benefit claim",
+    "candidate": "qwen",
+    "no_tuning": true,
+    "production_default_unchanged": true
+  },
+  "advisor": [
+    {
+      "checkpoint": "protocol",
+      "status": "done",
+      "model": "gemini-3.1-pro-high",
+      "effective_model": null,
+      "seconds": 28.769707874860615,
+      "budget_included": false
+    },
+    {
+      "checkpoint": "calibration",
+      "status": "done",
+      "model": "gemini-3.8-flash-high",
+      "effective_model": null,
+      "seconds": 30.79067079210654,
+      "budget_included": false
+    },
+    {
+      "checkpoint": "final",
+      "status": "done",
+      "model": "gemini-3.1-pro-high",
+      "effective_model": null,
+      "seconds": 30.729739208938554
+    }
+  ],
+  "comparisons": {
+    "calibration": {
+      "paired_ids": [
+        "01e5ef9d2a65e2a148e98ea7b9f80a76",
+        "5ffbdb4ccb6efb1d22c3ae2e146c3515",
+        "6d2bf28c5e14bdd7cc09ae5cea009676",
+        "a0af71cf3ef9b71d2058907ec8c4817c",
+        "c8cd9020d21c8dff94ea55848d0531ec",
+        "eced1a3170545e977580ff792b0e1c39"
+      ],
+      "configurations": [
+        "turbo",
+        "v3",
+        "qwen"
+      ],
+      "aggregates": [
+        {
+          "der": 0.4078291345848159,
+          "pyannote_der": 0.2732351105321513,
+          "wer": 0.28418230563002683,
+          "wder": 0.058287795992714025,
+          "reference_words": 746,
+          "word_errors": 212,
+          "aligned_correct_words": 549,
+          "speaker_word_errors": 32,
+          "clips": 6,
+          "coverage": {
+            "wer": 6,
+            "der": 6,
+            "wder": 6
+          },
+          "gold_seconds": 325.82,
+          "audio_seconds": 333.0,
+          "total_seconds": 65.0660167930182,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 2011971584,
+          "asr_id": "turbo",
+          "channel": "all",
+          "valid_timestamp_words": 609,
+          "timestamp_tokens": 662,
+          "timestamp_coverage": 0.9199395770392749,
+          "word_control_clips": 2,
+          "rtf": 0.1953934438228775,
+          "word_control": {
+            "der": 0.2905512933184474,
+            "pyannote_der": 0.29558606090116485,
+            "wer": 0.36363636363636365,
+            "wder": 0.1917808219178082,
+            "reference_words": 220,
+            "word_errors": 80,
+            "aligned_correct_words": 146,
+            "speaker_word_errors": 28,
+            "clips": 2,
+            "coverage": {
+              "wer": 2,
+              "der": 2,
+              "wder": 2
+            },
+            "gold_seconds": 109.22,
+            "audio_seconds": 111.0,
+            "total_seconds": 20.441757374675944,
+            "refiner_seconds": 0.0,
+            "peak_ram_bytes": 1960296448
+          },
+          "word_control_baseline": {
+            "der": 0.3776513622004218,
+            "pyannote_der": 0.29558606090116485,
+            "wer": 0.36363636363636365,
+            "wder": 0.13013698630136986,
+            "reference_words": 220,
+            "word_errors": 80,
+            "aligned_correct_words": 146,
+            "speaker_word_errors": 19,
+            "clips": 2,
+            "coverage": {
+              "wer": 2,
+              "der": 2,
+              "wder": 2
+            },
+            "gold_seconds": 109.22,
+            "audio_seconds": 111.0,
+            "total_seconds": 20.441757374675944,
+            "refiner_seconds": 0.0,
+            "peak_ram_bytes": 1960296448
+          },
+          "common": {
+            "words": 446,
+            "reference_words": 746,
+            "coverage": 0.5978552278820375,
+            "scores": {
+              "turbo": {
+                "errors": 27,
+                "words": 446,
+                "wder": 0.06053811659192825
+              },
+              "v3": {
+                "errors": 59,
+                "words": 446,
+                "wder": 0.13228699551569506
+              },
+              "qwen": {
+                "errors": 68,
+                "words": 446,
+                "wder": 0.15246636771300448
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        },
+        {
+          "der": 0.43038141540083885,
+          "pyannote_der": 0.2598998193336275,
+          "wer": 0.2225201072386059,
+          "wder": 0.033783783783783786,
+          "reference_words": 373,
+          "word_errors": 83,
+          "aligned_correct_words": 296,
+          "speaker_word_errors": 10,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 162.91,
+          "audio_seconds": 166.5,
+          "total_seconds": 33.33914954215288,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 2011971584,
+          "asr_id": "turbo",
+          "channel": "Mix-Headset",
+          "valid_timestamp_words": 299,
+          "timestamp_tokens": 336,
+          "timestamp_coverage": 0.8898809523809523,
+          "word_control_clips": 0,
+          "rtf": 0.2002351323853026,
+          "word_control": null,
+          "word_control_baseline": null,
+          "common": {
+            "words": 259,
+            "reference_words": 373,
+            "coverage": 0.6943699731903485,
+            "scores": {
+              "turbo": {
+                "errors": 8,
+                "words": 259,
+                "wder": 0.03088803088803089
+              },
+              "v3": {
+                "errors": 21,
+                "words": 259,
+                "wder": 0.08108108108108109
+              },
+              "qwen": {
+                "errors": 35,
+                "words": 259,
+                "wder": 0.13513513513513514
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        },
+        {
+          "der": 0.3852768537687929,
+          "pyannote_der": 0.28657040173067516,
+          "wer": 0.34584450402144773,
+          "wder": 0.08695652173913043,
+          "reference_words": 373,
+          "word_errors": 129,
+          "aligned_correct_words": 253,
+          "speaker_word_errors": 22,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 162.91,
+          "audio_seconds": 166.5,
+          "total_seconds": 31.726867250865325,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 1995800576,
+          "asr_id": "turbo",
+          "channel": "Array1-01",
+          "valid_timestamp_words": 310,
+          "timestamp_tokens": 326,
+          "timestamp_coverage": 0.950920245398773,
+          "word_control_clips": 2,
+          "rtf": 0.1905517552604524,
+          "word_control": {
+            "der": 0.2905512933184474,
+            "pyannote_der": 0.29558606090116485,
+            "wer": 0.36363636363636365,
+            "wder": 0.1917808219178082,
+            "reference_words": 220,
+            "word_errors": 80,
+            "aligned_correct_words": 146,
+            "speaker_word_errors": 28,
+            "clips": 2,
+            "coverage": {
+              "wer": 2,
+              "der": 2,
+              "wder": 2
+            },
+            "gold_seconds": 109.22,
+            "audio_seconds": 111.0,
+            "total_seconds": 20.441757374675944,
+            "refiner_seconds": 0.0,
+            "peak_ram_bytes": 1960296448
+          },
+          "word_control_baseline": {
+            "der": 0.3776513622004218,
+            "pyannote_der": 0.29558606090116485,
+            "wer": 0.36363636363636365,
+            "wder": 0.13013698630136986,
+            "reference_words": 220,
+            "word_errors": 80,
+            "aligned_correct_words": 146,
+            "speaker_word_errors": 19,
+            "clips": 2,
+            "coverage": {
+              "wer": 2,
+              "der": 2,
+              "wder": 2
+            },
+            "gold_seconds": 109.22,
+            "audio_seconds": 111.0,
+            "total_seconds": 20.441757374675944,
+            "refiner_seconds": 0.0,
+            "peak_ram_bytes": 1960296448
+          },
+          "common": {
+            "words": 187,
+            "reference_words": 373,
+            "coverage": 0.5013404825737265,
+            "scores": {
+              "turbo": {
+                "errors": 19,
+                "words": 187,
+                "wder": 0.10160427807486631
+              },
+              "v3": {
+                "errors": 38,
+                "words": 187,
+                "wder": 0.20320855614973263
+              },
+              "qwen": {
+                "errors": 33,
+                "words": 187,
+                "wder": 0.17647058823529413
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        },
+        {
+          "der": 0.44006606341156984,
+          "pyannote_der": 0.2732351105321513,
+          "wer": 0.3967828418230563,
+          "wder": 0.13211382113821138,
+          "reference_words": 746,
+          "word_errors": 296,
+          "aligned_correct_words": 492,
+          "speaker_word_errors": 65,
+          "clips": 6,
+          "coverage": {
+            "wer": 6,
+            "der": 6,
+            "wder": 6
+          },
+          "gold_seconds": 325.82,
+          "audio_seconds": 333.0,
+          "total_seconds": 104.50437424937263,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 3981213696,
+          "asr_id": "v3",
+          "channel": "all",
+          "valid_timestamp_words": 615,
+          "timestamp_tokens": 672,
+          "timestamp_coverage": 0.9151785714285714,
+          "word_control_clips": 1,
+          "rtf": 0.3138269496978157,
+          "word_control": {
+            "der": 0.3341449793365355,
+            "pyannote_der": 0.269612141181729,
+            "wer": 0.8431372549019608,
+            "wder": 0.43333333333333335,
+            "reference_words": 153,
+            "word_errors": 129,
+            "aligned_correct_words": 60,
+            "speaker_word_errors": 26,
+            "clips": 1,
+            "coverage": {
+              "wer": 1,
+              "der": 1,
+              "wder": 1
+            },
+            "gold_seconds": 53.69,
+            "audio_seconds": 55.5,
+            "total_seconds": 24.42704241699539,
+            "refiner_seconds": 0.0,
+            "peak_ram_bytes": 3976708096
+          },
+          "word_control_baseline": {
+            "der": 0.38909862615882984,
+            "pyannote_der": 0.269612141181729,
+            "wer": 0.8431372549019608,
+            "wder": 0.35,
+            "reference_words": 153,
+            "word_errors": 129,
+            "aligned_correct_words": 60,
+            "speaker_word_errors": 21,
+            "clips": 1,
+            "coverage": {
+              "wer": 1,
+              "der": 1,
+              "wder": 1
+            },
+            "gold_seconds": 53.69,
+            "audio_seconds": 55.5,
+            "total_seconds": 24.42704241699539,
+            "refiner_seconds": 0.0,
+            "peak_ram_bytes": 3976708096
+          },
+          "common": {
+            "words": 446,
+            "reference_words": 746,
+            "coverage": 0.5978552278820375,
+            "scores": {
+              "turbo": {
+                "errors": 27,
+                "words": 446,
+                "wder": 0.06053811659192825
+              },
+              "v3": {
+                "errors": 59,
+                "words": 446,
+                "wder": 0.13228699551569506
+              },
+              "qwen": {
+                "errors": 68,
+                "words": 446,
+                "wder": 0.15246636771300448
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        },
+        {
+          "der": 0.42700845952840566,
+          "pyannote_der": 0.2598998193336275,
+          "wer": 0.26273458445040215,
+          "wder": 0.08303249097472924,
+          "reference_words": 373,
+          "word_errors": 98,
+          "aligned_correct_words": 277,
+          "speaker_word_errors": 23,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 162.91,
+          "audio_seconds": 166.5,
+          "total_seconds": 47.961380541324615,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 3981213696,
+          "asr_id": "v3",
+          "channel": "Mix-Headset",
+          "valid_timestamp_words": 286,
+          "timestamp_tokens": 300,
+          "timestamp_coverage": 0.9533333333333334,
+          "word_control_clips": 0,
+          "rtf": 0.28805633958753524,
+          "word_control": null,
+          "word_control_baseline": null,
+          "common": {
+            "words": 259,
+            "reference_words": 373,
+            "coverage": 0.6943699731903485,
+            "scores": {
+              "turbo": {
+                "errors": 8,
+                "words": 259,
+                "wder": 0.03088803088803089
+              },
+              "v3": {
+                "errors": 21,
+                "words": 259,
+                "wder": 0.08108108108108109
+              },
+              "qwen": {
+                "errors": 35,
+                "words": 259,
+                "wder": 0.13513513513513514
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        },
+        {
+          "der": 0.45312366729473397,
+          "pyannote_der": 0.28657040173067516,
+          "wer": 0.5308310991957105,
+          "wder": 0.19534883720930232,
+          "reference_words": 373,
+          "word_errors": 198,
+          "aligned_correct_words": 215,
+          "speaker_word_errors": 42,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 162.91,
+          "audio_seconds": 166.5,
+          "total_seconds": 56.542993708048016,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 3978772480,
+          "asr_id": "v3",
+          "channel": "Array1-01",
+          "valid_timestamp_words": 329,
+          "timestamp_tokens": 372,
+          "timestamp_coverage": 0.8844086021505376,
+          "word_control_clips": 1,
+          "rtf": 0.3395975598080962,
+          "word_control": {
+            "der": 0.3341449793365355,
+            "pyannote_der": 0.269612141181729,
+            "wer": 0.8431372549019608,
+            "wder": 0.43333333333333335,
+            "reference_words": 153,
+            "word_errors": 129,
+            "aligned_correct_words": 60,
+            "speaker_word_errors": 26,
+            "clips": 1,
+            "coverage": {
+              "wer": 1,
+              "der": 1,
+              "wder": 1
+            },
+            "gold_seconds": 53.69,
+            "audio_seconds": 55.5,
+            "total_seconds": 24.42704241699539,
+            "refiner_seconds": 0.0,
+            "peak_ram_bytes": 3976708096
+          },
+          "word_control_baseline": {
+            "der": 0.38909862615882984,
+            "pyannote_der": 0.269612141181729,
+            "wer": 0.8431372549019608,
+            "wder": 0.35,
+            "reference_words": 153,
+            "word_errors": 129,
+            "aligned_correct_words": 60,
+            "speaker_word_errors": 21,
+            "clips": 1,
+            "coverage": {
+              "wer": 1,
+              "der": 1,
+              "wder": 1
+            },
+            "gold_seconds": 53.69,
+            "audio_seconds": 55.5,
+            "total_seconds": 24.42704241699539,
+            "refiner_seconds": 0.0,
+            "peak_ram_bytes": 3976708096
+          },
+          "common": {
+            "words": 187,
+            "reference_words": 373,
+            "coverage": 0.5013404825737265,
+            "scores": {
+              "turbo": {
+                "errors": 19,
+                "words": 187,
+                "wder": 0.10160427807486631
+              },
+              "v3": {
+                "errors": 38,
+                "words": 187,
+                "wder": 0.20320855614973263
+              },
+              "qwen": {
+                "errors": 33,
+                "words": 187,
+                "wder": 0.17647058823529413
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        },
+        {
+          "der": 0.524211620026828,
+          "pyannote_der": 0.2732351105321513,
+          "wer": 0.21983914209115282,
+          "wder": 0.1649659863945578,
+          "reference_words": 746,
+          "word_errors": 164,
+          "aligned_correct_words": 588,
+          "speaker_word_errors": 97,
+          "clips": 6,
+          "coverage": {
+            "wer": 6,
+            "der": 6,
+            "wder": 6
+          },
+          "gold_seconds": 325.82,
+          "audio_seconds": 333.0,
+          "total_seconds": 101.00894875242375,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 1602076672,
+          "asr_id": "qwen",
+          "channel": "all",
+          "valid_timestamp_words": 460,
+          "timestamp_tokens": 671,
+          "timestamp_coverage": 0.6855439642324889,
+          "word_control_clips": 0,
+          "rtf": 0.30333017643370497,
+          "word_control": null,
+          "word_control_baseline": null,
+          "common": {
+            "words": 446,
+            "reference_words": 746,
+            "coverage": 0.5978552278820375,
+            "scores": {
+              "turbo": {
+                "errors": 27,
+                "words": 446,
+                "wder": 0.06053811659192825
+              },
+              "v3": {
+                "errors": 59,
+                "words": 446,
+                "wder": 0.13228699551569506
+              },
+              "qwen": {
+                "errors": 68,
+                "words": 446,
+                "wder": 0.15246636771300448
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        },
+        {
+          "der": 0.524211620026828,
+          "pyannote_der": 0.2598998193336275,
+          "wer": 0.18498659517426275,
+          "wder": 0.17207792207792208,
+          "reference_words": 373,
+          "word_errors": 69,
+          "aligned_correct_words": 308,
+          "speaker_word_errors": 53,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 162.91,
+          "audio_seconds": 166.5,
+          "total_seconds": 51.83343350049108,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 1602076672,
+          "asr_id": "qwen",
+          "channel": "Mix-Headset",
+          "valid_timestamp_words": 261,
+          "timestamp_tokens": 342,
+          "timestamp_coverage": 0.7631578947368421,
+          "word_control_clips": 0,
+          "rtf": 0.31131191291586235,
+          "word_control": null,
+          "word_control_baseline": null,
+          "common": {
+            "words": 259,
+            "reference_words": 373,
+            "coverage": 0.6943699731903485,
+            "scores": {
+              "turbo": {
+                "errors": 8,
+                "words": 259,
+                "wder": 0.03088803088803089
+              },
+              "v3": {
+                "errors": 21,
+                "words": 259,
+                "wder": 0.08108108108108109
+              },
+              "qwen": {
+                "errors": 35,
+                "words": 259,
+                "wder": 0.13513513513513514
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        },
+        {
+          "der": 0.524211620026828,
+          "pyannote_der": 0.28657040173067516,
+          "wer": 0.2546916890080429,
+          "wder": 0.15714285714285714,
+          "reference_words": 373,
+          "word_errors": 95,
+          "aligned_correct_words": 280,
+          "speaker_word_errors": 44,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 162.91,
+          "audio_seconds": 166.5,
+          "total_seconds": 49.175515251932666,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 1522040832,
+          "asr_id": "qwen",
+          "channel": "Array1-01",
+          "valid_timestamp_words": 199,
+          "timestamp_tokens": 329,
+          "timestamp_coverage": 0.6048632218844985,
+          "word_control_clips": 0,
+          "rtf": 0.2953484399515475,
+          "word_control": null,
+          "word_control_baseline": null,
+          "common": {
+            "words": 187,
+            "reference_words": 373,
+            "coverage": 0.5013404825737265,
+            "scores": {
+              "turbo": {
+                "errors": 19,
+                "words": 187,
+                "wder": 0.10160427807486631
+              },
+              "v3": {
+                "errors": 38,
+                "words": 187,
+                "wder": 0.20320855614973263
+              },
+              "qwen": {
+                "errors": 33,
+                "words": 187,
+                "wder": 0.17647058823529413
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        }
+      ],
+      "common": {
+        "words": 446,
+        "reference_words": 746,
+        "coverage": 0.5978552278820375,
+        "scores": {
+          "turbo": {
+            "errors": 27,
+            "words": 446,
+            "wder": 0.06053811659192825
+          },
+          "v3": {
+            "errors": 59,
+            "words": 446,
+            "wder": 0.13228699551569506
+          },
+          "qwen": {
+            "errors": 68,
+            "words": 446,
+            "wder": 0.15246636771300448
+          }
+        },
+        "word_control_words": 0,
+        "word_control_scores": {
+          "turbo": {
+            "errors": 0,
+            "words": 0,
+            "wder": null
+          },
+          "v3": {
+            "errors": 0,
+            "words": 0,
+            "wder": null
+          },
+          "qwen": {
+            "errors": 0,
+            "words": 0,
+            "wder": null
+          }
+        },
+        "word_control_baseline_scores": {
+          "turbo": {
+            "errors": 0,
+            "words": 0,
+            "wder": null
+          },
+          "v3": {
+            "errors": 0,
+            "words": 0,
+            "wder": null
+          },
+          "qwen": {
+            "errors": 0,
+            "words": 0,
+            "wder": null
+          }
+        }
+      },
+      "claim": "Exploratory; evaluation previously examined. Common lexical subset is conditional, not total accuracy."
+    },
+    "evaluation": {
+      "paired_ids": [
+        "19da34656c0f88561b013da5a42ed4b4",
+        "27c8d3bac1bb85c4a91a1d90dfc1599e",
+        "368f9015f1e9fc312257a6547dcec057",
+        "5f9e57f767819da7efed3360a8985859",
+        "62eb00d3aee0408ddd3d2c90e5492e45",
+        "d704e862f414938baf9481d3840839a5"
+      ],
+      "configurations": [
+        "turbo",
+        "v3",
+        "qwen"
+      ],
+      "aggregates": [
+        {
+          "der": 0.28211012730853374,
+          "pyannote_der": 0.15947693114329642,
+          "wer": 0.2829736211031175,
+          "wder": 0.01957585644371941,
+          "reference_words": 834,
+          "word_errors": 236,
+          "aligned_correct_words": 613,
+          "speaker_word_errors": 12,
+          "clips": 6,
+          "coverage": {
+            "wer": 6,
+            "der": 6,
+            "wder": 6
+          },
+          "gold_seconds": 330.96,
+          "audio_seconds": 333.0,
+          "total_seconds": 91.0963884589728,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 1959919616,
+          "asr_id": "turbo",
+          "channel": "all",
+          "valid_timestamp_words": 668,
+          "timestamp_tokens": 700,
+          "timestamp_coverage": 0.9542857142857143,
+          "word_control_clips": 1,
+          "rtf": 0.2735627281050234,
+          "word_control": {
+            "der": 0.5326136609525679,
+            "pyannote_der": 0.3646940290433495,
+            "wer": 0.3897058823529412,
+            "wder": 0.16666666666666666,
+            "reference_words": 136,
+            "word_errors": 53,
+            "aligned_correct_words": 84,
+            "speaker_word_errors": 14,
+            "clips": 1,
+            "coverage": {
+              "wer": 1,
+              "der": 1,
+              "wder": 1
+            },
+            "gold_seconds": 54.47999999999999,
+            "audio_seconds": 55.5,
+            "total_seconds": 14.525909333024174,
+            "refiner_seconds": 0.0,
+            "peak_ram_bytes": 1959919616
+          },
+          "word_control_baseline": {
+            "der": 0.5562714879907703,
+            "pyannote_der": 0.3646940290433495,
+            "wer": 0.3897058823529412,
+            "wder": 0.14285714285714285,
+            "reference_words": 136,
+            "word_errors": 53,
+            "aligned_correct_words": 84,
+            "speaker_word_errors": 12,
+            "clips": 1,
+            "coverage": {
+              "wer": 1,
+              "der": 1,
+              "wder": 1
+            },
+            "gold_seconds": 54.47999999999999,
+            "audio_seconds": 55.5,
+            "total_seconds": 14.525909333024174,
+            "refiner_seconds": 0.0,
+            "peak_ram_bytes": 1959919616
+          },
+          "common": {
+            "words": 568,
+            "reference_words": 834,
+            "coverage": 0.6810551558752997,
+            "scores": {
+              "turbo": {
+                "errors": 10,
+                "words": 568,
+                "wder": 0.017605633802816902
+              },
+              "v3": {
+                "errors": 10,
+                "words": 568,
+                "wder": 0.017605633802816902
+              },
+              "qwen": {
+                "errors": 60,
+                "words": 568,
+                "wder": 0.1056338028169014
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        },
+        {
+          "der": 0.3023073702491901,
+          "pyannote_der": 0.14171966343097334,
+          "wer": 0.26139088729016785,
+          "wder": 0.0,
+          "reference_words": 417,
+          "word_errors": 109,
+          "aligned_correct_words": 315,
+          "speaker_word_errors": 0,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 165.48,
+          "audio_seconds": 166.5,
+          "total_seconds": 45.47717175097205,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 1952858112,
+          "asr_id": "turbo",
+          "channel": "Mix-Headset",
+          "valid_timestamp_words": 336,
+          "timestamp_tokens": 358,
+          "timestamp_coverage": 0.9385474860335196,
+          "word_control_clips": 0,
+          "rtf": 0.2731361666725048,
+          "word_control": null,
+          "word_control_baseline": null,
+          "common": {
+            "words": 307,
+            "reference_words": 417,
+            "coverage": 0.7362110311750599,
+            "scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 307,
+                "wder": 0.0
+              },
+              "v3": {
+                "errors": 0,
+                "words": 307,
+                "wder": 0.0
+              },
+              "qwen": {
+                "errors": 37,
+                "words": 307,
+                "wder": 0.12052117263843648
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        },
+        {
+          "der": 0.2619128843678774,
+          "pyannote_der": 0.1772341988556195,
+          "wer": 0.30455635491606714,
+          "wder": 0.040268456375838924,
+          "reference_words": 417,
+          "word_errors": 127,
+          "aligned_correct_words": 298,
+          "speaker_word_errors": 12,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 165.48,
+          "audio_seconds": 166.5,
+          "total_seconds": 45.61921670800075,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 1959919616,
+          "asr_id": "turbo",
+          "channel": "Array1-01",
+          "valid_timestamp_words": 332,
+          "timestamp_tokens": 342,
+          "timestamp_coverage": 0.9707602339181286,
+          "word_control_clips": 1,
+          "rtf": 0.27398928953754204,
+          "word_control": {
+            "der": 0.5326136609525679,
+            "pyannote_der": 0.3646940290433495,
+            "wer": 0.3897058823529412,
+            "wder": 0.16666666666666666,
+            "reference_words": 136,
+            "word_errors": 53,
+            "aligned_correct_words": 84,
+            "speaker_word_errors": 14,
+            "clips": 1,
+            "coverage": {
+              "wer": 1,
+              "der": 1,
+              "wder": 1
+            },
+            "gold_seconds": 54.47999999999999,
+            "audio_seconds": 55.5,
+            "total_seconds": 14.525909333024174,
+            "refiner_seconds": 0.0,
+            "peak_ram_bytes": 1959919616
+          },
+          "word_control_baseline": {
+            "der": 0.5562714879907703,
+            "pyannote_der": 0.3646940290433495,
+            "wer": 0.3897058823529412,
+            "wder": 0.14285714285714285,
+            "reference_words": 136,
+            "word_errors": 53,
+            "aligned_correct_words": 84,
+            "speaker_word_errors": 12,
+            "clips": 1,
+            "coverage": {
+              "wer": 1,
+              "der": 1,
+              "wder": 1
+            },
+            "gold_seconds": 54.47999999999999,
+            "audio_seconds": 55.5,
+            "total_seconds": 14.525909333024174,
+            "refiner_seconds": 0.0,
+            "peak_ram_bytes": 1959919616
+          },
+          "common": {
+            "words": 261,
+            "reference_words": 417,
+            "coverage": 0.6258992805755396,
+            "scores": {
+              "turbo": {
+                "errors": 10,
+                "words": 261,
+                "wder": 0.038314176245210725
+              },
+              "v3": {
+                "errors": 10,
+                "words": 261,
+                "wder": 0.038314176245210725
+              },
+              "qwen": {
+                "errors": 23,
+                "words": 261,
+                "wder": 0.08812260536398467
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        },
+        {
+          "der": 0.3160073811037548,
+          "pyannote_der": 0.15947693114329642,
+          "wer": 0.2577937649880096,
+          "wder": 0.017241379310344827,
+          "reference_words": 834,
+          "word_errors": 215,
+          "aligned_correct_words": 638,
+          "speaker_word_errors": 11,
+          "clips": 6,
+          "coverage": {
+            "wer": 6,
+            "der": 6,
+            "wder": 6
+          },
+          "gold_seconds": 330.96,
+          "audio_seconds": 333.0,
+          "total_seconds": 134.56276487605646,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 3966795776,
+          "asr_id": "v3",
+          "channel": "all",
+          "valid_timestamp_words": 706,
+          "timestamp_tokens": 738,
+          "timestamp_coverage": 0.9566395663956639,
+          "word_control_clips": 2,
+          "rtf": 0.4040923870151846,
+          "word_control": {
+            "der": 0.2967713292060295,
+            "pyannote_der": 0.2657371494462678,
+            "wer": 0.3584905660377358,
+            "wder": 0.1569767441860465,
+            "reference_words": 265,
+            "word_errors": 95,
+            "aligned_correct_words": 172,
+            "speaker_word_errors": 27,
+            "clips": 2,
+            "coverage": {
+              "wer": 2,
+              "der": 2,
+              "wder": 2
+            },
+            "gold_seconds": 109.97999999999999,
+            "audio_seconds": 111.0,
+            "total_seconds": 39.58988620899618,
+            "refiner_seconds": 0.0,
+            "peak_ram_bytes": 3959209984
+          },
+          "word_control_baseline": {
+            "der": 0.5081641713736036,
+            "pyannote_der": 0.2657371494462678,
+            "wer": 0.3584905660377358,
+            "wder": 0.05813953488372093,
+            "reference_words": 265,
+            "word_errors": 95,
+            "aligned_correct_words": 172,
+            "speaker_word_errors": 10,
+            "clips": 2,
+            "coverage": {
+              "wer": 2,
+              "der": 2,
+              "wder": 2
+            },
+            "gold_seconds": 109.97999999999999,
+            "audio_seconds": 111.0,
+            "total_seconds": 39.58988620899618,
+            "refiner_seconds": 0.0,
+            "peak_ram_bytes": 3959209984
+          },
+          "common": {
+            "words": 568,
+            "reference_words": 834,
+            "coverage": 0.6810551558752997,
+            "scores": {
+              "turbo": {
+                "errors": 10,
+                "words": 568,
+                "wder": 0.017605633802816902
+              },
+              "v3": {
+                "errors": 10,
+                "words": 568,
+                "wder": 0.017605633802816902
+              },
+              "qwen": {
+                "errors": 60,
+                "words": 568,
+                "wder": 0.1056338028169014
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        },
+        {
+          "der": 0.2600676084293456,
+          "pyannote_der": 0.14171966343097334,
+          "wer": 0.20863309352517986,
+          "wder": 0.002967359050445104,
+          "reference_words": 417,
+          "word_errors": 87,
+          "aligned_correct_words": 337,
+          "speaker_word_errors": 1,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 165.48,
+          "audio_seconds": 166.5,
+          "total_seconds": 69.19565533427522,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 3966795776,
+          "asr_id": "v3",
+          "channel": "Mix-Headset",
+          "valid_timestamp_words": 352,
+          "timestamp_tokens": 382,
+          "timestamp_coverage": 0.9214659685863874,
+          "word_control_clips": 0,
+          "rtf": 0.4155895215271785,
+          "word_control": null,
+          "word_control_baseline": null,
+          "common": {
+            "words": 307,
+            "reference_words": 417,
+            "coverage": 0.7362110311750599,
+            "scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 307,
+                "wder": 0.0
+              },
+              "v3": {
+                "errors": 0,
+                "words": 307,
+                "wder": 0.0
+              },
+              "qwen": {
+                "errors": 37,
+                "words": 307,
+                "wder": 0.12052117263843648
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        },
+        {
+          "der": 0.371947153778164,
+          "pyannote_der": 0.1772341988556195,
+          "wer": 0.3069544364508393,
+          "wder": 0.03322259136212625,
+          "reference_words": 417,
+          "word_errors": 128,
+          "aligned_correct_words": 301,
+          "speaker_word_errors": 10,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 165.48,
+          "audio_seconds": 166.5,
+          "total_seconds": 65.36710954178125,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 3959209984,
+          "asr_id": "v3",
+          "channel": "Array1-01",
+          "valid_timestamp_words": 354,
+          "timestamp_tokens": 356,
+          "timestamp_coverage": 0.9943820224719101,
+          "word_control_clips": 2,
+          "rtf": 0.39259525250319066,
+          "word_control": {
+            "der": 0.2967713292060295,
+            "pyannote_der": 0.2657371494462678,
+            "wer": 0.3584905660377358,
+            "wder": 0.1569767441860465,
+            "reference_words": 265,
+            "word_errors": 95,
+            "aligned_correct_words": 172,
+            "speaker_word_errors": 27,
+            "clips": 2,
+            "coverage": {
+              "wer": 2,
+              "der": 2,
+              "wder": 2
+            },
+            "gold_seconds": 109.97999999999999,
+            "audio_seconds": 111.0,
+            "total_seconds": 39.58988620899618,
+            "refiner_seconds": 0.0,
+            "peak_ram_bytes": 3959209984
+          },
+          "word_control_baseline": {
+            "der": 0.5081641713736036,
+            "pyannote_der": 0.2657371494462678,
+            "wer": 0.3584905660377358,
+            "wder": 0.05813953488372093,
+            "reference_words": 265,
+            "word_errors": 95,
+            "aligned_correct_words": 172,
+            "speaker_word_errors": 10,
+            "clips": 2,
+            "coverage": {
+              "wer": 2,
+              "der": 2,
+              "wder": 2
+            },
+            "gold_seconds": 109.97999999999999,
+            "audio_seconds": 111.0,
+            "total_seconds": 39.58988620899618,
+            "refiner_seconds": 0.0,
+            "peak_ram_bytes": 3959209984
+          },
+          "common": {
+            "words": 261,
+            "reference_words": 417,
+            "coverage": 0.6258992805755396,
+            "scores": {
+              "turbo": {
+                "errors": 10,
+                "words": 261,
+                "wder": 0.038314176245210725
+              },
+              "v3": {
+                "errors": 10,
+                "words": 261,
+                "wder": 0.038314176245210725
+              },
+              "qwen": {
+                "errors": 23,
+                "words": 261,
+                "wder": 0.08812260536398467
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        },
+        {
+          "der": 0.4824388655429608,
+          "pyannote_der": 0.15947693114329642,
+          "wer": 0.23741007194244604,
+          "wder": 0.11728395061728394,
+          "reference_words": 834,
+          "word_errors": 198,
+          "aligned_correct_words": 648,
+          "speaker_word_errors": 76,
+          "clips": 6,
+          "coverage": {
+            "wer": 6,
+            "der": 6,
+            "wder": 6
+          },
+          "gold_seconds": 330.96,
+          "audio_seconds": 333.0,
+          "total_seconds": 118.4868861681316,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 1639186432,
+          "asr_id": "qwen",
+          "channel": "all",
+          "valid_timestamp_words": 553,
+          "timestamp_tokens": 721,
+          "timestamp_coverage": 0.7669902912621359,
+          "word_control_clips": 0,
+          "rtf": 0.3558164749793742,
+          "word_control": null,
+          "word_control_baseline": null,
+          "common": {
+            "words": 568,
+            "reference_words": 834,
+            "coverage": 0.6810551558752997,
+            "scores": {
+              "turbo": {
+                "errors": 10,
+                "words": 568,
+                "wder": 0.017605633802816902
+              },
+              "v3": {
+                "errors": 10,
+                "words": 568,
+                "wder": 0.017605633802816902
+              },
+              "qwen": {
+                "errors": 60,
+                "words": 568,
+                "wder": 0.1056338028169014
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        },
+        {
+          "der": 0.4824388655429608,
+          "pyannote_der": 0.14171966343097334,
+          "wer": 0.19904076738609114,
+          "wder": 0.1348973607038123,
+          "reference_words": 417,
+          "word_errors": 83,
+          "aligned_correct_words": 341,
+          "speaker_word_errors": 46,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 165.48,
+          "audio_seconds": 166.5,
+          "total_seconds": 60.133080126252025,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 1639186432,
+          "asr_id": "qwen",
+          "channel": "Mix-Headset",
+          "valid_timestamp_words": 337,
+          "timestamp_tokens": 379,
+          "timestamp_coverage": 0.8891820580474934,
+          "word_control_clips": 0,
+          "rtf": 0.36115964039791004,
+          "word_control": null,
+          "word_control_baseline": null,
+          "common": {
+            "words": 307,
+            "reference_words": 417,
+            "coverage": 0.7362110311750599,
+            "scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 307,
+                "wder": 0.0
+              },
+              "v3": {
+                "errors": 0,
+                "words": 307,
+                "wder": 0.0
+              },
+              "qwen": {
+                "errors": 37,
+                "words": 307,
+                "wder": 0.12052117263843648
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        },
+        {
+          "der": 0.4824388655429608,
+          "pyannote_der": 0.1772341988556195,
+          "wer": 0.27577937649880097,
+          "wder": 0.09771986970684039,
+          "reference_words": 417,
+          "word_errors": 115,
+          "aligned_correct_words": 307,
+          "speaker_word_errors": 30,
+          "clips": 3,
+          "coverage": {
+            "wer": 3,
+            "der": 3,
+            "wder": 3
+          },
+          "gold_seconds": 165.48,
+          "audio_seconds": 166.5,
+          "total_seconds": 58.35380604187958,
+          "refiner_seconds": 0.0,
+          "peak_ram_bytes": 1493467136,
+          "asr_id": "qwen",
+          "channel": "Array1-01",
+          "valid_timestamp_words": 216,
+          "timestamp_tokens": 342,
+          "timestamp_coverage": 0.631578947368421,
+          "word_control_clips": 0,
+          "rtf": 0.35047330956083833,
+          "word_control": null,
+          "word_control_baseline": null,
+          "common": {
+            "words": 261,
+            "reference_words": 417,
+            "coverage": 0.6258992805755396,
+            "scores": {
+              "turbo": {
+                "errors": 10,
+                "words": 261,
+                "wder": 0.038314176245210725
+              },
+              "v3": {
+                "errors": 10,
+                "words": 261,
+                "wder": 0.038314176245210725
+              },
+              "qwen": {
+                "errors": 23,
+                "words": 261,
+                "wder": 0.08812260536398467
+              }
+            },
+            "word_control_words": 0,
+            "word_control_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            },
+            "word_control_baseline_scores": {
+              "turbo": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "v3": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              },
+              "qwen": {
+                "errors": 0,
+                "words": 0,
+                "wder": null
+              }
+            }
+          }
+        }
+      ],
+      "common": {
+        "words": 568,
+        "reference_words": 834,
+        "coverage": 0.6810551558752997,
+        "scores": {
+          "turbo": {
+            "errors": 10,
+            "words": 568,
+            "wder": 0.017605633802816902
+          },
+          "v3": {
+            "errors": 10,
+            "words": 568,
+            "wder": 0.017605633802816902
+          },
+          "qwen": {
+            "errors": 60,
+            "words": 568,
+            "wder": 0.1056338028169014
+          }
+        },
+        "word_control_words": 0,
+        "word_control_scores": {
+          "turbo": {
+            "errors": 0,
+            "words": 0,
+            "wder": null
+          },
+          "v3": {
+            "errors": 0,
+            "words": 0,
+            "wder": null
+          },
+          "qwen": {
+            "errors": 0,
+            "words": 0,
+            "wder": null
+          }
+        },
+        "word_control_baseline_scores": {
+          "turbo": {
+            "errors": 0,
+            "words": 0,
+            "wder": null
+          },
+          "v3": {
+            "errors": 0,
+            "words": 0,
+            "wder": null
+          },
+          "qwen": {
+            "errors": 0,
+            "words": 0,
+            "wder": null
+          }
+        }
+      },
+      "claim": "Exploratory; evaluation previously examined. Common lexical subset is conditional, not total accuracy."
+    }
+  },
+  "cost_components": {
+    "turbo": {
+      "conversion_seconds": 0.244,
+      "model_load_seconds": 4.76093,
+      "asr_seconds": 26.63953,
+      "alignment_seconds": 0,
+      "diarization_seconds": 61.51355962618254
+    },
+    "v3": {
+      "conversion_seconds": 0.289,
+      "model_load_seconds": 11.92347,
+      "asr_seconds": 69.00778,
+      "alignment_seconds": 0,
+      "diarization_seconds": 61.51355962618254
+    },
+    "qwen": {
+      "conversion_seconds": 0.243,
+      "model_load_seconds": 12.70688920817338,
+      "asr_seconds": 30.29084304184653,
+      "alignment_seconds": 7.66056712414138,
+      "diarization_seconds": 61.51355962618254
+    }
+  },
+  "memory": {
+    "qwen_peak_process_bytes": 3429059728,
+    "mlx_peak_bytes": 3653457716
+  },
+  "timestamp_issue_counts": {
+    "turbo": {
+      "invalid_interval": 30,
+      "native_timing_issue": 30
+    },
+    "v3": {
+      "invalid_interval": 29,
+      "native_timing_issue": 29,
+      "invalid_segment": 1
+    },
+    "qwen": {
+      "invalid_interval": 99,
+      "text_word_mismatch": 84
+    }
+  },
+  "verification": {
+    "cases": 36,
+    "shared_turns": 12,
+    "errors": [],
+    "dataset_bytes": 257512225,
+    "previous_record_unchanged": true,
+    "python_suite_passed": 145,
+    "targeted_asr_passed": 17,
+    "frontend_tests_passed": 7,
+    "frontend_build_passed": true,
+    "ui_audio_playback_verified": true,
+    "ui_export_json_csv_verified": true,
+    "worker_idle_verified": true,
+    "screenshot": "docs/lab/asr-comparison-final.png"
+  }
+}

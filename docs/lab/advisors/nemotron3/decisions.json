@@ -1,0 +1,72 @@
+{
+  "preparatory": {
+    "status": "reported_success_in_approved_plan",
+    "requested_model": "Gemini 3.8 Flash (High)",
+    "effective_model": null,
+    "seconds_reported": 27.262719,
+    "prompt": null,
+    "response": null,
+    "note": "Historical planning consult; original text unavailable in recovered context, not reconstructed. Pro unavailable."
+  },
+  "adapter": {
+    "record": "adapter.json",
+    "accepted": [
+      {
+        "suggestion": "Separate quality from resource cost when thread pools differ",
+        "reason": "Native 4-thread runtime cannot meet approved 2; inference blocked; exception must remain visible."
+      },
+      {
+        "suggestion": "Preserve ASR tokens and times, project speaker labels only",
+        "reason": "Identity guard and immutable source scoring prevent lexical/timing changes masquerading as improvement."
+      },
+      {
+        "suggestion": "Fresh process per file",
+        "reason": "Adapter already guarantees state reset while preserving internal stateful chunks."
+      },
+      {
+        "suggestion": "Separate native word gold, transcript gold and fallback counts",
+        "reason": "Different references and coverage cannot be pooled."
+      }
+    ],
+    "discarded": [
+      {
+        "suggestion": "Use Linux cgroups/taskset to enforce two CPUs",
+        "reason": "Not supported macOS solution; affinity would not reduce native thread count."
+      },
+      {
+        "suggestion": "Require outputs identical for reversed file order",
+        "reason": "Fresh process fixture verifies no state shared; bitwise numerical determinism not guaranteed. Real repeat inference deferred beyond current authorized budget."
+      },
+      {
+        "suggestion": "Missing protections asserted by general consultant",
+        "reason": "Consultant received no code. Checked actual implementation/tests before accepting claims."
+      }
+    ]
+  },
+  "final": {
+    "status": "done",
+    "record": "final.json",
+    "requested_model": "Gemini 3.8 Flash (High)",
+    "effective_model": null,
+    "seconds": 33.82022316700022,
+    "accepted": [
+      "Report collars, overlap and components independently; already implemented",
+      "Disaggregate microphones and mark correlated channels",
+      "Distinguish ASR alignment error from diarizer error, expose fallback and coverage"
+    ],
+    "discarded": [
+      {
+        "suggestion": "95% bootstrap/significance and overlapping intervals imply equivalence",
+        "reason": "Two correlated meetings and zero completed baseline clips cannot support comparative significance or equivalence."
+      },
+      {
+        "suggestion": "Add VAD controls or cpWER after evaluation",
+        "reason": "Changes approved protocol and requires extra experiments; deferred."
+      },
+      {
+        "suggestion": "Treat suggested missing controls as observed defects",
+        "reason": "Consultant received only general methodology, no code/data. Existing collar/overlap/DER components already verified."
+      }
+    ]
+  }
+}

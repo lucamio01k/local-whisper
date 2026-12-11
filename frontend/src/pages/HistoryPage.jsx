@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Clock, FileAudio, Users, Trash2, Mic2, Edit2, Check, X,
@@ -286,6 +286,8 @@ export default function HistoryPage() {
   const [history, setHistory] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
+  const [error, setError] = useState('')
+  const requestPending = useRef(false)
 
   useEffect(() => {
     load()
@@ -301,14 +303,19 @@ export default function HistoryPage() {
   }, [history])
 
   async function load(silent = false) {
+    if (requestPending.current) return
+    requestPending.current = true
     if (!silent) setLoading(true)
     try {
       const data = await fetchHistory()
       setHistory(data)
+      setError('')
     } catch (e) {
-      console.error(e)
+      setError(e.message || 'Errore caricamento archivio')
+    } finally {
+      requestPending.current = false
+      if (!silent) setLoading(false)
     }
-    if (!silent) setLoading(false)
   }
 
   function handleUpdated(updated) {
@@ -338,11 +345,17 @@ export default function HistoryPage() {
         />
       </div>
 
+      {error && <div role="alert" className="card p-4 flex flex-wrap items-center gap-3 text-red-400">
+        <AlertTriangle size={18} />
+        <span>{error}</span>
+        <button className="btn-ghost" disabled={loading} onClick={() => load()}>Riprova</button>
+      </div>}
+
       {loading ? (
         <div className="flex items-center gap-2 text-gray-500 py-12 justify-center">
           <Loader size={18} className="animate-spin" /> Caricamento…
         </div>
-      ) : filtered.length === 0 ? (
+      ) : filtered.length === 0 && error ? null : filtered.length === 0 ? (
         <div className="text-center py-16 text-gray-600">
           <Clock size={40} className="mx-auto mb-4 opacity-30" />
           <p className="text-sm">{search ? 'Nessun risultato.' : 'Nessuna trascrizione ancora. Inizia dalla pagina Trascrivi!'}</p>

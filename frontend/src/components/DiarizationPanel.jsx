@@ -7,6 +7,7 @@ export default function DiarizationPanel({
   expectedSpeakers, onExpectedSpeakersChange, minSpeakers, onMinSpeakersChange,
   maxSpeakers, onMaxSpeakersChange, start, onStartChange, precision, onPrecisionChange,
   device, onDeviceChange, tokenConfigured, archived, errors,
+  manualCount = true, modelLabel,
 }) {
   const [details, setDetails] = useState(false)
   const limits = minSpeakers && maxSpeakers ? `${minSpeakers}–${maxSpeakers} persone`
@@ -35,10 +36,12 @@ export default function DiarizationPanel({
       </div>
       <p className="text-xs text-gray-500">{archived ? 'Queste impostazioni valgono per la prossima elaborazione, non modificano la registrazione aperta.' : 'Impostazioni per la prossima elaborazione.'}</p>
       {!enabled ? <p className="text-sm text-gray-400">Trascrivi senza distinguere chi parla.</p> : <>
+        {modelLabel && <p className="text-sm text-gray-300">{modelLabel}</p>}
+        {!manualCount && <p className="text-xs text-amber-300">Conteggio automatico, massimo 8 speaker. Nessun numero o limite manuale.</p>}
         {tokenConfigured === false && <p className="text-xs text-amber-300 bg-amber-950/30 border border-amber-500/20 rounded-lg p-3">Token HuggingFace non configurato: necessario per eseguire la diarizzazione. <Link className="underline underline-offset-2" to="/settings">Apri Impostazioni</Link></p>}
         <div>
           <label htmlFor="speaker-count-mode" className="label">Quante persone parlano?</label>
-          <select id="speaker-count-mode" className="input w-full" value={speakerMode} onChange={e => onSpeakerModeChange(e.target.value)}>
+          <select id="speaker-count-mode" className="input w-full" value={speakerMode} disabled={!manualCount} onChange={e => onSpeakerModeChange(e.target.value)}>
             <option value="auto">Rileva automaticamente</option><option value="exact">Numero esatto</option>
           </select>
           <p className="text-xs text-gray-500 mt-1.5">Se conosci il numero, indicalo.</p>
@@ -65,7 +68,7 @@ export default function DiarizationPanel({
             </select>
             <p className="text-xs text-gray-400 mt-1.5">{precision === 'words' ? 'Attribuisce uno speaker a ogni parola, anche quando cambia dentro un segmento. Attiva i tempi parola necessari per questo job; se non sono utilizzabili, conserva il segmento.' : 'Attribuisce un solo speaker a ogni segmento. Puoi comunque usare i tempi parola per la trascrizione.'}</p>
           </div>
-          {speakerMode === 'auto' && <fieldset className="space-y-2">
+          {manualCount && speakerMode === 'auto' && <fieldset className="space-y-2">
             <legend className="label">Limiti del rilevamento</legend>
             <p className="text-xs text-gray-500">Lascia vuoti se non conosci un intervallo.</p>
             <div className="grid grid-cols-2 gap-3">

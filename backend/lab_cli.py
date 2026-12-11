@@ -14,6 +14,13 @@ def main():
     ingest.add_argument('manifest', type=Path)
     commands.add_parser('prepare-public')
     commands.add_parser('suites')
+    campaign=commands.add_parser('campaign')
+    campaign.add_argument('name',nargs='?',default='decision-model-en')
+    campaign.add_argument('--execute',action='store_true',help='Explicitly start inference; default only prepares/validates')
+    campaign.add_argument('--id',dest='campaign_id',help='Existing prepared campaign ID')
+    campaign.add_argument('--cancel',action='store_true')
+    campaign.add_argument('--prepare-long',action='store_true',help='Explicit bounded AMI asset recovery; no model inference')
+    campaign.add_argument('--output',type=Path,help='Export campaign JSON/CSV without inference')
     elan=commands.add_parser('import-elan')
     elan.add_argument('--audio',type=Path,required=True)
     elan.add_argument('--annotation',type=Path,required=True)
@@ -43,6 +50,28 @@ def main():
     run.add_argument('--settings', type=Path, help='JSON object with pipeline, parameters, notes')
     args = parser.parse_args()
     try:
+        if args.command=='campaign':
+            from backend import lab_campaign
+            if args.cancel:
+                if not args.campaign_id: raise ValueError('--cancel requires --id')
+                print(json.dumps(lab_campaign.cancel(lab.LAB_DIR,args.campaign_id)));return 0
+            record=lab_campaign.read(lab.LAB_DIR,args.campaign_id) if args.campaign_id else lab_campaign.prepare(lab.LAB_DIR,args.name)
+            if args.prepare_long:
+                from backend.lab_followup import prepare_long
+                print(json.dumps(prepare_long(lab.LAB_DIR,record['id']),ensure_ascii=False));return 0
+            if args.execute:
+                os.environ['LOCAL_WHISPER_LAB_WORKER']='1'
+                from backend import main as context
+                from backend.lab_readiness import check
+                ready=check(lab.LAB_DIR,record['id'],context)
+                if not ready['ready']: raise ValueError('; '.join(ready['errors']))
+                lab_campaign.request_start(lab.LAB_DIR,record['id'])
+                lab_campaign.execute(lab.LAB_DIR,record['id'],context)
+                record=lab_campaign.read(lab.LAB_DIR,record['id'])
+            if args.output:
+                args.output.parent.mkdir(parents=True,exist_ok=True)
+                args.output.write_text(lab_campaign.export(lab.LAB_DIR,record['id'],'csv' if args.output.suffix.lower()=='.csv' else 'json'),encoding='utf-8')
+            print(json.dumps(record,ensure_ascii=False,indent=2));return 0 if record['status'] in ('ready','done') else 2
         if args.command=='prepare-public':
             from backend.lab_sources import prepare_public
             suite=prepare_public(lab.LAB_DIR)

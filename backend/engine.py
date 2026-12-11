@@ -13,7 +13,7 @@ from backend.diarization_progress import DiarizationProgress
 import hashlib
 import json
 import importlib.metadata
-DIARIZATION_MODELS = {"community-1": "pyannote/speaker-diarization-community-1", "3.1": "pyannote/speaker-diarization-3.1"}
+from backend.diarizers import MODELS as DIARIZATION_MODELS
 DEFAULT_DIARIZATION_MODEL = "community-1"
 DEFAULT_DIARIZATION_MODE = "conservative"
 DEFAULT_DIARIZATION_DEVICE = "auto"
@@ -67,6 +67,13 @@ def infer_turns(
     progress=None,
     lab_refinement=None,
 ) -> dict:
+    from backend.diarizers import validate
+    validate(diarization_model, expected_speakers, min_speakers, max_speakers)
+    if diarization_model == 'nemotron-3':
+        if lab_refinement:
+            raise ValueError('Acoustic refiner non disponibile per Nemotron 3')
+        from backend.nemotron import infer
+        return infer(audio_path,diarization_device,progress)
     # pyannote checkpoints currently require the legacy torch.load behavior on
     # PyTorch >= 2.6. This is limited to the trusted pyannote models requested
     # explicitly by the user through their HuggingFace token.
@@ -171,6 +178,10 @@ def infer_turns(
         refined_started = time.monotonic()
         embeddings = getattr(diarization, 'speaker_embeddings', None)
         encoder = getattr(pipeline, '_embedding', None)
+        if lab_refinement.get('export_acoustic_reference') and embeddings is not None and encoder is not None:
+            annotation = getattr(diarization, 'speaker_diarization', diarization)
+            result['acoustic_reference']={'centroids':{labels.get(s,s):embeddings[i].tolist() for i,s in enumerate(annotation.labels())},
+                                         'embedding':pipeline.embedding,'sample_rate':encoder.sample_rate,'device':str(pipeline.device)}
         if embeddings is None or encoder is None or encoder.sample_rate != diarization_audio['sample_rate']:
             result['lab_refinement'] = {'segments': baseline, 'decisions': [], 'status': 'unavailable',
                                         'error': 'Community-1 embeddings/encoder API unavailable'}
@@ -190,6 +201,13 @@ def infer_turns(
     return result
 
 def cache_signature(audio, model, device, expected=None, minimum=None, maximum=None):
+    if model == 'nemotron-3':
+        from backend.nemotron_assets import availability
+        from backend.nemotron import NATIVE_CPU_THREADS
+        settings={'audio':digest_file(audio),'model':model,'device':device,'identity':availability(True),
+                  'native_threads':NATIVE_CPU_THREADS,'pipeline':PIPELINE_VERSION,
+                  'adapter_sha256':digest_file(Path(__file__).with_name('nemotron.py'))}
+        return hashlib.sha256(json.dumps(settings,sort_keys=True).encode()).hexdigest(),settings
     from huggingface_hub.constants import HF_HUB_CACHE
     cache = Path(HF_HUB_CACHE)
     revisions = {str(p.relative_to(cache)): p.read_text().strip()
@@ -208,10 +226,16 @@ def run(payload, token):
     segments = json.loads(Path(payload['segments_path']).read_text())
     model, device = payload.get('diarization_model', 'community-1'), payload.get('diarization_device', 'auto')
     # Resolve actual device before cache lookup.
-    import torch
+    if model == 'nemotron-3':
+        from backend.nemotron import doctor,resolve_device
+        device=resolve_device(device,doctor())
+    else:
+        import torch
     if device == 'auto':
         device = 'mps' if torch.backends.mps.is_available() else ('cuda' if torch.cuda.is_available() else 'cpu')
     expected, minimum, maximum = payload.get('expected_speakers'), payload.get('min_speakers'), payload.get('max_speakers')
+    from backend.diarizers import validate
+    validate(model,expected,minimum,maximum)
     key, signature = cache_signature(audio, model, device, expected, minimum, maximum)
     cache_dir = Path(audio).parent / 'turns_cache'
     cache_path = cache_dir / (key + '.json')

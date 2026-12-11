@@ -5,7 +5,7 @@ import re
 import textwrap
 from collections import defaultdict
 
-PIPELINE_VERSION = 'words-v1'
+PIPELINE_VERSION = 'words-v2-source-spans'
 
 
 def cpp_time(segment, key):
@@ -100,7 +100,50 @@ def has_overlap(start, end, turns):
     return any(sp != other and min(b, d) > max(a, c) for i, (a, b, sp) in enumerate(relevant) for c, d, other in relevant[i+1:])
 
 
+def word_text_spans(text, words):
+    """One-to-one lexical boundaries only. Original text/times are never rewritten."""
+    import unicodedata
+    def key(value):
+        return ''.join(c for c in unicodedata.normalize('NFC',value).casefold() if c.isalnum())
+    tokens=list(re.finditer(r"[^\W_]+(?:[-'’‐‑–][^\W_]+)*",text))
+    native=[key(w.get('word','')) for w in words]
+    original=[key(m.group()) for m in tokens]
+    if not words or not all(native):return {'status':'fallback','reason':'missing_or_empty_native_word','spans':[]}
+    if ''.join(native)!=''.join(original):return {'status':'fallback','reason':'lexical_mismatch','spans':[]}
+    if native!=original:return {'status':'fallback','reason':'ambiguous_lexical_boundaries','spans':[]}
+    bounds=[0]+[m.start() for m in tokens[1:]]+[len(text)]
+    return {'status':'verified','reason':None,'spans':list(zip(bounds,bounds[1:]))}
+
+
 def assign_speakers(segments, standard, exclusive=None, precision='words'):
+    if precision!='words':
+        return assign_speakers_legacy(segments,standard,exclusive,'words' if precision=='words_legacy' else precision)
+    result=[]
+    for index,source in enumerate(segments):
+        mapped=word_text_spans(source.get('text',''),source.get('words') or [])
+        usable=any(valid_interval(w) and not w.get('timing_issue') for w in source.get('words',[]))
+        if mapped['status']!='verified' or not usable:
+            groups=assign_speakers_legacy([source],standard,exclusive,'segments')
+            mapped={**mapped,'status':'fallback','reason':mapped['reason'] or 'no_valid_native_times'}
+            groups[0]['alignment_issue']=True
+        else:
+            temporary=copy.deepcopy(source)
+            for i,(word,(a,b)) in enumerate(zip(temporary['words'],mapped['spans'])):
+                word.update(word=source['text'][a:b],source_word_index=i,source_text_span=[a,b])
+            groups=assign_speakers_legacy([temporary],standard,exclusive,'words')
+            for group in groups:
+                for word in group['words']:
+                    word['word']=source['words'][word['source_word_index']]['word']
+        for group in groups:
+            group.update(source_segment_index=index,source_segment_id=source.get('id'),word_text_alignment=mapped)
+        if ''.join(g.get('text','') for g in groups)!=source.get('text',''):
+            raise ValueError('Source text changed during word assignment')
+        result.extend(groups)
+    for i,seg in enumerate(result,1):seg['id']=i
+    return result
+
+
+def assign_speakers_legacy(segments, standard, exclusive=None, precision='words'):
     turns = exclusive if exclusive is not None else standard
     labels = {}
     for _, _, speaker in sorted(turns):

@@ -19,7 +19,9 @@ class DiskBudget:
         seen, size = set(), 0
         for path in self.root.rglob('*'):
             if path.is_file():
-                stat = path.stat(); key = (stat.st_dev, stat.st_ino)
+                try: stat = path.stat()
+                except FileNotFoundError: continue  # Atomic JSON rename in supervised worker.
+                key = (stat.st_dev, stat.st_ino)
                 if key not in seen: size += stat.st_size; seen.add(key)
         return size
 

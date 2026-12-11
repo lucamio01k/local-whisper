@@ -57,6 +57,42 @@ def semantic_state(evidence):
             'next': [turn(s) for s in evidence.following]}
 
 
+def semantic_identity(model='laya'):
+    """Hash actual local assets without importing/loading Torch or the model."""
+    from backend.storage import digest_file
+    spec=MODEL_SPECS[model]
+    raw=os.environ.get(spec['env'])
+    path=Path(raw).expanduser() if raw else None
+    files={}
+    if path and path.is_dir():
+        for name in ('rl_agent_config.json','model.safetensors','encoder/config.json'):
+            if (path/name).is_file(): files[name]=digest_file(path/name)
+        for file in sorted((path/'tokenizer').glob('*')):
+            if file.is_file(): files['tokenizer/'+file.name]=digest_file(file)
+    return {'model':model,'assets':files,'sdk':package_version(spec['package']),
+            'adapter_sha256':digest_file(Path(__file__)),'max_len':1024,'device':'cpu',
+            'threads':int(os.environ.get('LOCAL_WHISPER_LAB_THREADS',2))}
+
+
+def diarizer31_available():
+    """Check cached pipeline and referenced weights, without importing model runtime."""
+    from huggingface_hub import try_to_load_from_cache
+    import yaml
+    try:
+        config=try_to_load_from_cache('pyannote/speaker-diarization-3.1','config.yaml')
+        if not isinstance(config,str) or not Path(config).is_file(): return False
+        params=yaml.safe_load(Path(config).read_text())['pipeline']['params']
+        for kind in ('segmentation','embedding'):
+            repo=params[kind]
+            if not isinstance(repo,str): return False
+            if Path(repo).is_file(): continue
+            model=try_to_load_from_cache(repo,'pytorch_model.bin')
+            metadata=try_to_load_from_cache(repo,'config.yaml')
+            if not all(isinstance(p,str) and Path(p).is_file() for p in (model,metadata)): return False
+        return True
+    except (OSError,ValueError,KeyError,TypeError,yaml.YAMLError): return False
+
+
 class LayaSpeakerRefiner(SpeakerRefiner):
     name = 'laya_multilingual'
 
@@ -73,6 +109,8 @@ class LayaSpeakerRefiner(SpeakerRefiner):
                 self.failure = state['reason']
                 return Resolution(refiner=self.name, reason='model_unavailable', metadata={'error': self.failure})
             try:
+                import time
+                load_started=time.monotonic()
                 os.environ.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', USE_TF='0')
                 import torch
                 import laya
@@ -81,6 +119,7 @@ class LayaSpeakerRefiner(SpeakerRefiner):
                 from backend.storage import digest_file
                 path = Path(os.environ['LOCAL_WHISPER_LAYA_PATH']).expanduser()
                 self.model_info = {'sdk_version': getattr(laya, '__version__', None), 'device': 'cpu',
+                    'load_seconds':time.monotonic()-load_started,
                     'packages': {name: package_version(name) for name in ('torch', 'transformers')},
                     'files_sha256': {f: digest_file(path/f) for f in ('model.safetensors', 'rl_agent_config.json', 'encoder/config.json') if (path/f).is_file()}}
             except Exception as exc:

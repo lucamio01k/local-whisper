@@ -1,0 +1,58 @@
+{
+  "ready": true,
+  "errors": [],
+  "requirements": {
+    "nemotron": true,
+    "community-1": true
+  },
+  "nemotron": {
+    "available": true,
+    "reason": null,
+    "binary": "/Users/lucamiotti/scripts/_luca/local-whisper/models_cache/nemotron-3/runtime-0.2.0/nemo-speech-0.2.0-macos-aarch64-metal/bin/nemo-speech",
+    "model_path": "/Users/lucamiotti/scripts/_luca/local-whisper/models_cache/nemotron-3/Nemotron-3-Diarization.q8_0.gguf",
+    "model": "nvidia/Nemotron-3-Diarization",
+    "revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e",
+    "model_sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1",
+    "runtime_version": "0.2.0",
+    "runtime_archive_sha256": "5cb02ba7c04f0b5585ce5cde9c830be5f0b7dfb4c83083c500109c381b4f2da9",
+    "quantization": "Q8_0",
+    "preset": "v3-offline",
+    "postprocessing": "published runtime defaults; no tuning",
+    "binary_sha256": "be11c8abb3eb17c891489e7058a61bf764035d471cdb78f6bf413fb181144b73"
+  },
+  "native_cpu_threads": 4,
+  "cpu_threads_authorized": 4,
+  "asr_origins": 24,
+  "skipped_origins": {},
+  "resource_policy": {
+    "community-1": {
+      "threads": 2,
+      "rss_gib": 4,
+      "memory_limit_bytes": 4294967296,
+      "monitor_interval_seconds": 0.25,
+      "memory_scope": "worker_and_descendants",
+      "tree_watchdog": true,
+      "method": "summed_tree_rss_and_macos_physical_footprint",
+      "limitation": "Sampled watchdog, not allocation quota; shared pages may be counted conservatively"
+    },
+    "nemotron-3": {
+      "threads": 4,
+      "rss_gib": 4,
+      "memory_limit_bytes": 4294967296,
+      "monitor_interval_seconds": 0.25,
+      "memory_scope": "worker_and_descendants",
+      "tree_watchdog": true,
+      "method": "summed_tree_rss_and_macos_physical_footprint",
+      "limitation": "Sampled watchdog, not allocation quota; shared pages may be counted conservatively"
+    }
+  },
+  "memory_monitor": {
+    "available": true,
+    "method": "summed_tree_rss_and_macos_physical_footprint",
+    "interval_seconds": 0.25
+  },
+  "models_loaded": false,
+  "downloads": false,
+  "long_preparation": "done",
+  "replay_turn_sources": 12
+}

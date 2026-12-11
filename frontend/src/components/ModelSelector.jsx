@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Download, CheckCircle, Loader, Info } from 'lucide-react'
 import { fetchModelCatalog, subscribeModelDownload } from '../api'
+import SpeakerAssignmentHint from './SpeakerAssignmentHint'
 
 const MODEL_INFO = {
   'tiny':           { speed: 5, quality: 2 },
@@ -95,6 +96,7 @@ export default function ModelSelector({ selected, onChange, onSelectedStatusChan
           {showInfo ? 'Nascondi confronto' : 'Confronta modelli'}
         </button>
       </div>
+      <SpeakerAssignmentHint model={selected} />
 
       {showInfo && (
         <div className="rounded-lg border border-white/10 overflow-hidden text-xs">
